@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>정련·환금 정산 계산기 | 교재 29-3 실무 도구</title>
+    <meta
+      name="description"
+      content="귀금속 원물 중량·분석 순도·정련 회수율과 확정 순금량 기준을 구분해 이론 순금량, 회수 순금량, 정산금액, 거래차익, 손익분기 단가 및 시세·순도 민감도를 계산하는 정련·환금 정산 계산기입니다."
+    />
+    <meta property="og:title" content="정련·환금 정산 계산기" />
+    <meta
+      property="og:description"
+      content="이론 순금량, 회수 순금량, 정련 정산금액, 거래차익 및 손익분기·민감도를 실시간 계산합니다."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <!-- Top Bar (3-Zone Structure) -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-group">
+          <span class="brand-meta">P10 · 29-3. 정련 정산금액 계산 · 173쪽</span>
+          <h1 class="brand-title">정련·환금 정산 계산기</h1>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="btn-copy-top" class="btn btn-subtle">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+              <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+            </svg>
+            <span class="btn-label-hide-sm">결과 복사</span>
+          </button>
+          <button type="button" id="btn-reset-top" class="btn btn-subtle">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            <span class="btn-label-hide-sm">초기화</span>
+          </button>
+          <button type="button" id="btn-theme" class="btn btn-icon" aria-label="테마 전환"></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Primary 2-Column Workspace -->
+      <section class="workspace-grid" aria-label="정련 정산 입력 및 결과">
+        <!-- Left Column: Input Form -->
+        <div class="column-stack">
+          <article class="card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h2 class="card-title">정련·매입 조건 입력</h2>
+                <p class="card-subtitle">값을 수정하면 순금량·정산금액·거래차익이 즉시 반영됩니다.</p>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <!-- Duplicate Deduction Guard: Calculation Basis Switcher -->
+              <div class="mode-section">
+                <div class="mode-label-row">
+                  <span class="section-label">입력 중량 기준</span>
+                  <span class="mode-guard-note">회수 공제 중복 방지</span>
+                </div>
+                <div class="segmented" role="tablist" aria-label="입력 중량 기준 선택">
+                  <button
+                    type="button"
+                    id="tab-mode-raw"
+                    class="seg-btn"
+                    role="tab"
+                    aria-selected="true"
+                  >
+                    <span class="seg-btn-title">원물 중량 기준 (기본)</span>
+                    <span class="seg-btn-desc">합금 중량 × 순도 × 회수율 각 1회 적용</span>
+                  </button>
+                  <button
+                    type="button"
+                    id="tab-mode-confirmed"
+                    class="seg-btn"
+                    role="tab"
+                    aria-selected="false"
+                  >
+                    <span class="seg-btn-title">확정 순금량 기준</span>
+                    <span class="seg-btn-desc">이미 공제된 순금량 입력 (추가 공제 차단)</span>
+                  </button>
+                </div>
+                <div id="mode-notice" class="notice-box" role="note"></div>
+              </div>
+
+              <!-- Global Validation Error Banner -->
+              <div id="global-error" class="notice-box is-error is-hidden" role="alert"></div>
+
+              <!-- Group 1A: Raw Alloy Weight + Purity + Recovery -->
+              <div id="group-raw-fields" class="form-group-block">
+                <h3 class="block-heading">1. 원물 중량 · 분석 순도 · 정련 회수율</h3>
+                <div class="field-grid">
+                  <div class="field field-full">
+                    <div class="field-header">
+                      <label for="input-raw-weight" class="field-label">입고 원물 중량</label>
+                      <span id="hint-raw-don" class="field-hint tabular"></span>
+                    </div>
+                    <div class="input-wrap">
+                      <input
+                        id="input-raw-weight"
+                        type="number"
+                        inputmode="decimal"
+                        step="0.01"
+                        min="0"
+                        class="input-control"
+                        value="100"
+                      />
+                      <span class="input-unit">g</span>
+                    </div>
+                    <span id="err-raw-weight" class="field-error"></span>
+                  </div>
+
+                  <div class="field">
+                    <div class="field-header">
+                      <label for="input-purity" class="field-label">분석 순도</label>
+                      <span class="field-hint">0 ~ 100%</span>
+                    </div>
+                    <div class="input-wrap">
+                      <input
+                        id="input-purity"
+                        type="number"
+                        inputmode="decimal"
+                        step="0.1"
+                        min="0"
+                        max="100"
+                        class="input-control"
+                        value="75"
+                      />
+                      <span class="input-unit">%</span>
+                    </div>
+                    <div class="preset-row" aria-label="품위 빠른 선택">
+                      <button type="button" class="preset-btn" data-purity-preset="99.9">24K 99.9%</button>
+                      <button type="button" class="preset-btn" data-purity-preset="75">18K 75%</button>
+                      <button type="button" class="preset-btn" data-purity-preset="58.5">14K 58.5%</button>
+                      <button type="button" class="preset-btn" data-purity-preset="41.7">10K 41.7%</button>
+                    </div>
+                    <span id="err-purity" class="field-error"></span>
+                  </div>
+
+                  <div class="field">
+                    <div class="field-header">
+                      <label for="input-recovery" class="field-label">정련 회수율</label>
+                      <span class="field-hint">0 ~ 100%</span>
+                    </div>
+                    <div class="input-wrap">
+                      <input
+                        id="input-recovery"
+                        type="number"
+                        inputmode="decimal"
+                        step="0.1"
+                        min="0"
+                        max="100"
+                        class="input-control"
+                        value="99"
+                      />
+                      <span class="input-unit">%</span>
+                    </div>
+                    <div class="preset-row" aria-label="회수율 빠른 선택">
+                      <button type="button" class="preset-btn" data-recovery-preset="99.5">99.5%</button>
+                      <button type="button" class="preset-btn" data-recovery-preset="99">99%</button>
+                      <button type="button" class="preset-btn" data-recovery-preset="98.5">98.5%</button>
+                      <button type="button" class="preset-btn" data-recovery-preset="98">98%</button>
+                    </div>
+                    <span id="err-recovery" class="field-error"></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Group 1B: Confirmed Pure Gold Weight (Post-Deduction) -->
+              <div id="group-confirmed-fields" class="form-group-block is-hidden">
+                <h3 class="block-heading">1. 확정 회수 순금량 (공제 완료 중량)</h3>
+                <div class="field-grid field-grid-1">
+                  <div class="field">
+                    <div class="field-header">
+                      <label for="input-confirmed-weight" class="field-label">정련소 확정 순금량</label>
+                      <span id="hint-confirmed-don" class="field-hint tabular"></span>
+                    </div>
+                    <div class="input-wrap">
+                      <input
+                        id="input-confirmed-weight"
+                        type="number"
+                        inputmode="decimal"
+                        step="0.0001"
+                        min="0"
+                        class="input-control"
+                        value="74.25"
+                      />
+                      <span class="input-unit">g</span>
+                    </div>
+                    <span class="field-subnote">순도 및 회수율 공제가 이미 끝난 순금 중량입니다. 추가 공제를 적용하지 않습니다.</span>
+                    <span id="err-confirmed-weight" class="field-error"></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Group 2: Pricing, Fee, Purchase Cost -->
+              <div class="form-group-block">
+                <h3 class="block-heading">2. 정산단가 · 정련비용 · 매입대금</h3>
+                <div class="field-grid">
+                  <div class="field field-full">
+                    <div class="field-header">
+                      <label for="input-unit-price" class="field-label">정산 단가 (순금 1g)</label>
+                      <span id="hint-unit-price-don" class="field-hint tabular"></span>
+                    </div>
+                    <div class="input-wrap">
+                      <input
+                        id="input-unit-price"
+                        type="number"
+                        inputmode="numeric"
+                        step="1000"
+                        min="0"
+                        class="input-control input-wide-unit"
+                        value="180000"
+                      />
+                      <span class="input-unit">원/g</span>
+                    </div>
+                    <span id="err-unit-price" class="field-error"></span>
+                  </div>
+
+                  <div class="field">
+                    <div class="field-header">
+                      <label for="input-refining-fee" class="field-label">정련·검사비</label>
+                      <span class="field-hint">공제 비용</span>
+                    </div>
+                    <div class="input-wrap">
+                      <input
+                        id="input-refining-fee"
+                        type="number"
+                        inputmode="numeric"
+                        step="10000"
+                        min="0"
+                        class="input-control"
+                        value="100000"
+                      />
+                      <span class="input-unit">원</span>
+                    </div>
+                    <span id="err-refining-fee" class="field-error"></span>
+                  </div>
+
+                  <div class="field">
+                    <div class="field-header">
+                      <label for="input-purchase-cost" class="field-label">고객 매입대금</label>
+                      <span class="field-hint">매입 원가</span>
+                    </div>
+                    <div class="input-wrap">
+                      <input
+                        id="input-purchase-cost"
+                        type="number"
+                        inputmode="numeric"
+                        step="100000"
+                        min="0"
+                        class="input-control"
+                        value="12800000"
+                      />
+                      <span class="input-unit">원</span>
+                    </div>
+                    <span id="err-purchase-cost" class="field-error"></span>
+                  </div>
+
+                  <div class="field field-full">
+                    <div class="field-header">
+                      <label for="input-lot-memo" class="field-label">로트 품목·메모 (선택)</label>
+                      <span class="field-hint">누적 정산표 저장용</span>
+                    </div>
+                    <div class="input-wrap">
+                      <input
+                        id="input-lot-memo"
+                        type="text"
+                        maxlength="40"
+                        placeholder="예: 18K 고금 목걸이 1차 정련"
+                        class="input-control input-text"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Action Row -->
+              <div class="form-actions">
+                <button type="button" id="btn-save-lot" class="btn btn-primary btn-save-lot">
+                  누적 정산표에 추가
+                </button>
+                <button type="button" id="btn-copy" class="btn">
+                  결과 복사
+                </button>
+                <button type="button" id="btn-reset" class="btn btn-subtle">
+                  기본값 초기화
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Right Column: Hero Settlement Output & Breakdown -->
+        <div class="column-stack">
+          <article class="card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h2 class="card-title">정련·환금 정산 결과</h2>
+                <p class="card-subtitle">중량 환산(소수 4자리) 및 정산금액·거래차익(원 단위 반올림)</p>
+              </div>
+            </div>
+
+            <div class="hero-card-body">
+              <!-- 4 Core KPI Tiles -->
+              <div class="kpi-grid">
+                <div class="kpi-tile">
+                  <span class="kpi-label">이론 순금량</span>
+                  <strong id="kpi-theoretical" class="kpi-value tabular">75.0000g</strong>
+                  <span id="kpi-theoretical-sub" class="kpi-sub">100.00g × 순도 75%</span>
+                </div>
+
+                <div class="kpi-tile">
+                  <span class="kpi-label">회수 순금량</span>
+                  <strong id="kpi-recovered" class="kpi-value tabular">74.2500g</strong>
+                  <span id="kpi-recovered-sub" class="kpi-sub">감모 −0.7500g (19.80돈)</span>
+                </div>
+
+                <div class="kpi-tile kpi-settlement">
+                  <span class="kpi-label">최종 정산금액</span>
+                  <strong id="kpi-settlement" class="kpi-value tabular">13,265,000원</strong>
+                  <span id="kpi-settlement-sub" class="kpi-sub">총 평가액 − 정련·검사비</span>
+                </div>
+
+                <div id="kpi-profit-tile" class="kpi-tile kpi-profit-positive">
+                  <span class="kpi-label">거래차익</span>
+                  <strong id="kpi-profit" class="kpi-value tabular">465,000원</strong>
+                  <span id="kpi-profit-sub" class="kpi-sub">정산금액 − 고객 매입대금</span>
+                </div>
+              </div>
+
+              <!-- Visual Mass Pipeline -->
+              <div class="pipeline-box" aria-label="순금량 환산 단계">
+                <p class="pipeline-title">순금량 환산 흐름</p>
+                <div class="pipeline-steps">
+                  <div id="pipe-raw-node" class="pipe-node">
+                    <span class="pipe-name">입고 원물</span>
+                    <strong id="pipe-raw-val" class="pipe-val tabular">100.00g</strong>
+                    <span id="pipe-raw-meta" class="pipe-meta tabular">26.67돈</span>
+                  </div>
+                  <div class="pipe-arrow">
+                    <span id="pipe-purity-arrow" class="tabular">× 75%</span>
+                    <span class="pipe-arrow-symbol" aria-hidden="true">→</span>
+                  </div>
+                  <div id="pipe-theo-node" class="pipe-node">
+                    <span class="pipe-name">이론 순금</span>
+                    <strong id="pipe-theo-val" class="pipe-val tabular">75.0000g</strong>
+                    <span id="pipe-theo-meta" class="pipe-meta">이론 순금</span>
+                  </div>
+                  <div class="pipe-arrow">
+                    <span id="pipe-recovery-arrow" class="tabular">× 99%</span>
+                    <span class="pipe-arrow-symbol" aria-hidden="true">→</span>
+                  </div>
+                  <div class="pipe-node is-final">
+                    <span class="pipe-name">회수 순금</span>
+                    <strong id="pipe-rec-val" class="pipe-val tabular">74.2500g</strong>
+                    <span id="pipe-rec-meta" class="pipe-meta tabular">19.80돈</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Cash Settlement Waterfall -->
+              <div class="waterfall-list" aria-label="정산금액 및 차익 산출 내역">
+                <div class="wf-row">
+                  <div class="wf-left">
+                    <span class="wf-label">이론 순금 기준가</span>
+                    <span id="wf-theoretical-formula" class="wf-formula tabular"></span>
+                  </div>
+                  <span id="wf-theoretical-val" class="wf-amount tabular"></span>
+                </div>
+
+                <div id="wf-loss-row" class="wf-row">
+                  <div class="wf-left">
+                    <span class="wf-label">정련 감모 차감</span>
+                    <span id="wf-loss-formula" class="wf-formula tabular"></span>
+                  </div>
+                  <span id="wf-loss-val" class="wf-amount is-deduct tabular"></span>
+                </div>
+
+                <div class="wf-row wf-subtotal">
+                  <div class="wf-left">
+                    <span class="wf-label">총 환금 평가액 (회수량 × 단가)</span>
+                    <span id="wf-gross-formula" class="wf-formula tabular"></span>
+                  </div>
+                  <span id="wf-gross-val" class="wf-amount tabular"></span>
+                </div>
+
+                <div class="wf-row">
+                  <div class="wf-left">
+                    <span class="wf-label">정련·검사비 공제</span>
+                    <span id="wf-fee-formula" class="wf-formula"></span>
+                  </div>
+                  <span id="wf-fee-val" class="wf-amount is-deduct tabular"></span>
+                </div>
+
+                <div class="wf-row wf-subtotal">
+                  <div class="wf-left">
+                    <span class="wf-label">정련 정산금액</span>
+                    <span class="wf-formula">총 환금 평가액 − 정련·검사비</span>
+                  </div>
+                  <span id="wf-settlement-val" class="wf-amount tabular"></span>
+                </div>
+
+                <div class="wf-row">
+                  <div class="wf-left">
+                    <span class="wf-label">고객 매입대금 차감</span>
+                    <span id="wf-purchase-formula" class="wf-formula"></span>
+                  </div>
+                  <span id="wf-purchase-val" class="wf-amount is-deduct tabular"></span>
+                </div>
+
+                <div class="wf-row wf-final">
+                  <div class="wf-left">
+                    <span class="wf-label">최종 거래차익</span>
+                    <span id="wf-profit-formula" class="wf-formula tabular"></span>
+                  </div>
+                  <span id="wf-profit-val" class="wf-amount tabular"></span>
+                </div>
+              </div>
+
+              <!-- Proportion Bar -->
+              <div class="comp-bar-wrap" aria-label="금액 구성 비중">
+                <div class="comp-bar-head">
+                  <span>정산 구조 비중</span>
+                  <span id="comp-bar-summary" class="tabular"></span>
+                </div>
+                <div class="comp-bar-track">
+                  <div id="comp-seg-purchase" class="comp-seg comp-seg-purchase" style="width: 0%"></div>
+                  <div id="comp-seg-cost" class="comp-seg comp-seg-cost" style="width: 0%"></div>
+                  <div id="comp-seg-profit" class="comp-seg comp-seg-profit" style="width: 0%"></div>
+                  <div id="comp-seg-loss" class="comp-seg comp-seg-loss" style="width: 0%"></div>
+                </div>
+                <div id="comp-legend" class="comp-legend tabular"></div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Breakeven & Efficiency Key Metrics Strip -->
+      <section class="metrics-strip" aria-label="손익분기 및 효율 지표">
+        <div class="metric-mini">
+          <span class="metric-mini-label">손익분기 정산단가</span>
+          <strong id="metric-be-price" class="metric-mini-val tabular">—</strong>
+          <span id="metric-be-price-sub" class="metric-mini-sub tabular">—</span>
+        </div>
+        <div class="metric-mini">
+          <span class="metric-mini-label">정산액 대비 마진율</span>
+          <strong id="metric-margin-rate" class="metric-mini-val tabular">—</strong>
+          <span id="metric-margin-rate-sub" class="metric-mini-sub tabular">—</span>
+        </div>
+        <div class="metric-mini">
+          <span class="metric-mini-label">g당 실효 정산단가</span>
+          <strong id="metric-effective-per-g" class="metric-mini-val tabular">—</strong>
+          <span id="metric-effective-per-g-sub" class="metric-mini-sub tabular">—</span>
+        </div>
+        <div class="metric-mini">
+          <span class="metric-mini-label">총 정련 공제액 (감모+비용)</span>
+          <strong id="metric-total-deduction" class="metric-mini-val tabular">—</strong>
+          <span id="metric-total-deduction-sub" class="metric-mini-sub tabular">—</span>
+        </div>
+      </section>
+
+      <!-- Lower Analytics: Sensitivity Matrix + Target Purchase Limit Guide -->
+      <section class="analytics-grid" aria-label="리스크 민감도 및 매입 가이드">
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 id="matrix-title" class="card-title">시세·순도 변동 거래차익 민감도</h2>
+              <p id="matrix-subtitle" class="card-subtitle">정산단가와 분석 순도 변동 시 적자 전환 구간을 사전에 확인합니다.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="table-scroll">
+              <table class="data-table matrix-table">
+                <thead id="matrix-head"></thead>
+                <tbody id="matrix-body"></tbody>
+              </table>
+            </div>
+            <p id="matrix-caption" class="matrix-caption"></p>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 class="card-title">목표 마진별 적정 매입 상한</h2>
+              <p class="card-subtitle">현재 정산금액 기준 손실 없이 매입할 수 있는 최대 금액 가이드</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="purchase-guide-list" class="guide-list"></div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Multi-Lot Cumulative Refining Ledger -->
+      <section aria-label="누적 정련 로트 정산표">
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 class="card-title">정련 로트(Lot) 누적 정산표</h2>
+              <p id="lot-count-label" class="card-subtitle">저장된 로트 없음</p>
+            </div>
+            <div class="lot-header-actions">
+              <button type="button" id="btn-copy-lots" class="btn btn-subtle" disabled>합계 복사</button>
+              <button type="button" id="btn-clear-lots" class="btn btn-danger-ghost" disabled>전체 삭제</button>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <div id="lot-empty" class="lot-empty">
+              아직 저장된 정련 건이 없습니다. 상단에서 조건을 입력한 뒤 <strong>누적 정산표에 추가</strong>를 누르면 여러 로트의 회수 순금량·정산금액·차익을 합산해 관리할 수 있습니다.
+            </div>
+
+            <div id="lot-table-wrap" class="table-scroll is-hidden">
+              <table class="data-table lot-table">
+                <thead>
+                  <tr>
+                    <th>품목 · 기준</th>
+                    <th>입고 중량</th>
+                    <th>회수 순금량</th>
+                    <th>정산금액</th>
+                    <th>매입대금</th>
+                    <th>거래차익</th>
+                    <th>관리</th>
+                  </tr>
+                </thead>
+                <tbody id="lot-table-body"></tbody>
+                <tfoot id="lot-table-foot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <footer class="page-footer">
+        <span>
+          ※ 본 계산기는 직접 입력한 가정값 기준의 정련·환금 정산 시뮬레이터입니다. 실제 정련 정산 시 부가가치세, 정련소별 분석 오차, 중량별 차등 수수료 및 당일 결제 시세 조건을 반드시 확인하세요.
+        </span>
+        <span>
+          ※ 중복 공제 주의: 원물 중량 기준에서는 순도와 회수율을 각 1회씩만 적용하며, 정련소에서 이미 공제된 순금량을 입력할 때는 반드시 ‘확정 순금량 기준’ 탭을 선택해 회수 공제가 중복되지 않도록 구분합니다.
+        </span>
+      </footer>
+    </main>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>

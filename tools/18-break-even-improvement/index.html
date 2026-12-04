@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>경영개선 손익분기점 계산기 | 49-4. 손익분기점 개선 계산기</title>
+  <meta
+    name="description"
+    content="동일한 월매출 조건에서 공헌이익률 개선과 고정비 절감이 월 영업손익과 손익분기점 매출에 미치는 효과를 전후로 비교하는 계산기입니다."
+  />
+  <meta property="og:title" content="경영개선 손익분기점 계산기" />
+  <meta
+    property="og:description"
+    content="전후 동일한 월매출 기준으로 현재 구조와 개선 후 구조의 월 영업손익 및 손익분기점 매출을 비교합니다."
+  />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- 3-Zone Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="topbar-brand">경영개선 손익분기점 계산기</a>
+      <nav class="topbar-nav" aria-label="페이지 섹션 이동">
+        <a href="#section-compare" class="topbar-link">손익 비교</a>
+        <a href="#section-decompose" class="topbar-link">개선 요인</a>
+        <a href="#section-chart" class="topbar-link">손익 그래프</a>
+        <a href="#section-scenarios" class="topbar-link">시나리오 비교</a>
+      </nav>
+      <button
+        type="button"
+        id="themeToggle"
+        class="theme-btn"
+        aria-label="화면 테마 전환"
+      >
+        화면: 자동
+      </button>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- Page Header + Preset Selector -->
+    <section class="page-header" aria-labelledby="pageTitle">
+      <div class="page-header-main">
+        <div class="meta-line">
+          <span>P18</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span>비교 계산기</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span>49-4. 손익분기점 개선 계산기 (281쪽)</span>
+        </div>
+        <h1 id="pageTitle" class="page-title">경영개선 손익분기점 계산기</h1>
+        <p class="page-desc">
+          공통 월매출을 고정한 상태에서 공헌이익률 상향과 월 고정비 절감이 월 영업손익과 손익분기점 매출을 얼마나 개선하는지 비교합니다.
+        </p>
+      </div>
+
+      <div class="preset-bar" role="group" aria-label="교재 및 비교 시나리오 프리셋">
+        <button type="button" class="preset-btn is-active" data-preset="textbook">교재 기본값</button>
+        <button type="button" class="preset-btn" data-preset="marginOnly">이익률만 +3%p</button>
+        <button type="button" class="preset-btn" data-preset="fixedOnly">고정비만 −100만</button>
+        <button type="button" class="preset-btn" data-preset="aggressive">공격적 개선</button>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Workspace -->
+    <section id="section-compare" class="workspace-grid" aria-label="입력 및 전후 비교 결과">
+      <!-- Left: Input Panel -->
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">비교 조건 입력</h2>
+          <span class="panel-sub">전후 동일 월매출 적용</span>
+        </div>
+
+        <!-- Common Monthly Sales -->
+        <div class="input-group-block">
+          <div class="group-header">
+            <h3 class="group-title">공통 비교 기준</h3>
+            <span class="group-meta">현재·개선 후 동일 적용</span>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="salesInput" class="field-label">공통 월매출</label>
+              <span id="salesReadout" class="field-readout num">3,000만원</span>
+            </div>
+            <div class="input-row">
+              <div class="input-wrap">
+                <input
+                  id="salesInput"
+                  type="text"
+                  inputmode="numeric"
+                  class="num-input"
+                  value="30,000,000"
+                  aria-describedby="salesHint"
+                />
+                <span class="input-unit">원</span>
+              </div>
+              <div class="step-btn-group">
+                <button type="button" class="step-btn" data-target="sales" data-step="-1000000" aria-label="공통 월매출 100만원 감소">−</button>
+                <button type="button" class="step-btn" data-target="sales" data-step="1000000" aria-label="공통 월매출 100만원 증가">+</button>
+              </div>
+            </div>
+            <input
+              id="salesRange"
+              type="range"
+              class="range-slider"
+              min="5000000"
+              max="100000000"
+              step="1000000"
+              value="30000000"
+              aria-label="공통 월매출 슬라이더"
+            />
+            <div class="range-scale">
+              <span>500만원</span>
+              <span>3,000만원</span>
+              <span>1억원</span>
+            </div>
+            <p id="salesHint" class="field-hint">
+              전후 비교의 공정성을 위해 현재와 개선 후 모두 동일한 월매출을 사용합니다.
+            </p>
+          </div>
+        </div>
+
+        <!-- Current Structure (Before) -->
+        <div class="input-group-block">
+          <div class="group-header">
+            <h3 class="group-title">현재 구조 (개선 전)</h3>
+            <span class="group-meta">기준 상태</span>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="curMarginInput" class="field-label">현재 공헌이익률</label>
+              <span id="curMarginReadout" class="field-readout num">25.0%</span>
+            </div>
+            <div class="input-row">
+              <div class="input-wrap">
+                <input
+                  id="curMarginInput"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  class="num-input"
+                  value="25"
+                />
+                <span class="input-unit">%</span>
+              </div>
+              <div class="step-btn-group">
+                <button type="button" class="step-btn" data-target="curMargin" data-step="-1" aria-label="현재 공헌이익률 1%p 감소">−</button>
+                <button type="button" class="step-btn" data-target="curMargin" data-step="1" aria-label="현재 공헌이익률 1%p 증가">+</button>
+              </div>
+            </div>
+            <input
+              id="curMarginRange"
+              type="range"
+              class="range-slider"
+              min="5"
+              max="60"
+              step="0.5"
+              value="25"
+              aria-label="현재 공헌이익률 슬라이더"
+            />
+            <div class="range-scale">
+              <span>5%</span>
+              <span>25%</span>
+              <span>60%</span>
+            </div>
+            <p id="curMarginWarn" class="field-warning" hidden>
+              공헌이익률이 0% 이하이면 손익분기점 매출을 계산할 수 없습니다.
+            </p>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="curFixedInput" class="field-label">현재 월 고정비</label>
+              <span id="curFixedReadout" class="field-readout num">900만원</span>
+            </div>
+            <div class="input-row">
+              <div class="input-wrap">
+                <input
+                  id="curFixedInput"
+                  type="text"
+                  inputmode="numeric"
+                  class="num-input"
+                  value="9,000,000"
+                />
+                <span class="input-unit">원</span>
+              </div>
+              <div class="step-btn-group">
+                <button type="button" class="step-btn" data-target="curFixed" data-step="-500000" aria-label="현재 월 고정비 50만원 감소">−</button>
+                <button type="button" class="step-btn" data-target="curFixed" data-step="500000" aria-label="현재 월 고정비 50만원 증가">+</button>
+              </div>
+            </div>
+            <input
+              id="curFixedRange"
+              type="range"
+              class="range-slider"
+              min="1000000"
+              max="30000000"
+              step="500000"
+              value="9000000"
+              aria-label="현재 월 고정비 슬라이더"
+            />
+            <div class="range-scale">
+              <span>100만원</span>
+              <span>1,500만원</span>
+              <span>3,000만원</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Improved Structure (After) -->
+        <div class="input-group-block">
+          <div class="group-header">
+            <h3 class="group-title group-title--after">개선 후 구조 (목표)</h3>
+            <span class="group-meta">경영개선 반영</span>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="impMarginInput" class="field-label">개선 후 공헌이익률</label>
+              <span class="field-readout num">
+                <span id="impMarginReadout">28.0%</span>
+                <span id="impMarginDelta" class="field-delta is-good">(+3.0%p)</span>
+              </span>
+            </div>
+            <div class="input-row">
+              <div class="input-wrap">
+                <input
+                  id="impMarginInput"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  class="num-input"
+                  value="28"
+                />
+                <span class="input-unit">%</span>
+              </div>
+              <div class="step-btn-group">
+                <button type="button" class="step-btn" data-target="impMargin" data-step="-1" aria-label="개선 후 공헌이익률 1%p 감소">−</button>
+                <button type="button" class="step-btn" data-target="impMargin" data-step="1" aria-label="개선 후 공헌이익률 1%p 증가">+</button>
+              </div>
+            </div>
+            <input
+              id="impMarginRange"
+              type="range"
+              class="range-slider"
+              min="5"
+              max="60"
+              step="0.5"
+              value="28"
+              aria-label="개선 후 공헌이익률 슬라이더"
+            />
+            <div class="range-scale">
+              <span>5%</span>
+              <span>28%</span>
+              <span>60%</span>
+            </div>
+            <p id="impMarginWarn" class="field-warning" hidden>
+              공헌이익률이 0% 이하이면 손익분기점 매출을 계산할 수 없습니다.
+            </p>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="impFixedInput" class="field-label">개선 후 월 고정비</label>
+              <span class="field-readout num">
+                <span id="impFixedReadout">800만원</span>
+                <span id="impFixedDelta" class="field-delta is-good">(−100만원)</span>
+              </span>
+            </div>
+            <div class="input-row">
+              <div class="input-wrap">
+                <input
+                  id="impFixedInput"
+                  type="text"
+                  inputmode="numeric"
+                  class="num-input"
+                  value="8,000,000"
+                />
+                <span class="input-unit">원</span>
+              </div>
+              <div class="step-btn-group">
+                <button type="button" class="step-btn" data-target="impFixed" data-step="-500000" aria-label="개선 후 월 고정비 50만원 감소">−</button>
+                <button type="button" class="step-btn" data-target="impFixed" data-step="500000" aria-label="개선 후 월 고정비 50만원 증가">+</button>
+              </div>
+            </div>
+            <input
+              id="impFixedRange"
+              type="range"
+              class="range-slider"
+              min="1000000"
+              max="30000000"
+              step="500000"
+              value="8000000"
+              aria-label="개선 후 월 고정비 슬라이더"
+            />
+            <div class="range-scale">
+              <span>100만원</span>
+              <span>1,500만원</span>
+              <span>3,000만원</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-row">
+          <button type="button" id="copyBtn" class="btn btn-primary">결과 복사</button>
+          <button type="button" id="saveScenarioBtn" class="btn btn-secondary">비교함에 저장</button>
+          <button type="button" id="resetBtn" class="btn btn-ghost">초기화</button>
+        </div>
+        <div id="actionFeedback" class="copy-feedback" role="status" aria-live="polite"></div>
+      </div>
+
+      <!-- Right: Comparison Results Panel -->
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">전후 손익·손익분기 비교</h2>
+          <span id="statusSummaryText" class="panel-sub">적자 → 흑자 전환</span>
+        </div>
+
+        <!-- Same Monthly Sales Comparison Notice -->
+        <div class="assumption-box" role="note">
+          <span class="assumption-label">동일 매출 비교 기준</span>
+          <p id="assumptionText" class="assumption-text num">
+            현재와 개선 후 모두 공통 월매출 30,000,000원(3,000만원) 기준으로 비교합니다.
+          </p>
+        </div>
+
+        <!-- Before vs After Columns -->
+        <div class="compare-grid">
+          <!-- Current -->
+          <div class="compare-col">
+            <div class="compare-col-head">
+              <h3 class="compare-col-title">현재 구조</h3>
+              <span id="curParamSummary" class="compare-col-params num">25.0% · 900만원</span>
+            </div>
+
+            <div class="kpi-block">
+              <div class="kpi-label">
+                <span>월 영업손익</span>
+                <span id="curProfitBadge" class="kpi-state-text is-danger">적자</span>
+              </div>
+              <div id="curProfitVal" class="kpi-value is-danger num">−1,500,000원</div>
+              <div id="curProfitAlt" class="kpi-alt num">−150만원</div>
+            </div>
+
+            <div class="kpi-block">
+              <div class="kpi-label">
+                <span>손익분기점 매출</span>
+                <span id="curBepGapBadge" class="kpi-state-text is-danger">매출 부족</span>
+              </div>
+              <div id="curBepVal" class="kpi-value kpi-value--sub num">36,000,000원</div>
+              <div id="curBepAlt" class="kpi-alt num">3,600만원</div>
+            </div>
+
+            <div class="compare-substats">
+              <div class="substat-row">
+                <span class="substat-key">월 공헌이익</span>
+                <span id="curContribVal" class="substat-val num">7,500,000원</span>
+              </div>
+              <div class="substat-row">
+                <span class="substat-key">손익분기 대비 매출</span>
+                <span id="curGapVal" class="substat-val is-danger num">−6,000,000원</span>
+              </div>
+              <div class="substat-row">
+                <span class="substat-key">안전한계율</span>
+                <span id="curSafetyVal" class="substat-val is-danger num">−20.0%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Improved -->
+          <div class="compare-col compare-col--after">
+            <div class="compare-col-head">
+              <h3 class="compare-col-title">개선 후 구조</h3>
+              <span id="impParamSummary" class="compare-col-params num">28.0% · 800만원</span>
+            </div>
+
+            <div class="kpi-block">
+              <div class="kpi-label">
+                <span>월 영업손익</span>
+                <span id="impProfitBadge" class="kpi-state-text is-ok">흑자</span>
+              </div>
+              <div id="impProfitVal" class="kpi-value is-ok num">+400,000원</div>
+              <div id="impProfitAlt" class="kpi-alt num">+40만원</div>
+            </div>
+
+            <div class="kpi-block">
+              <div class="kpi-label">
+                <span>손익분기점 매출</span>
+                <span id="impBepGapBadge" class="kpi-state-text is-ok">손익분기 초과</span>
+              </div>
+              <div id="impBepVal" class="kpi-value kpi-value--sub num">28,571,429원</div>
+              <div id="impBepAlt" class="kpi-alt num">약 2,857만원</div>
+            </div>
+
+            <div class="compare-substats">
+              <div class="substat-row">
+                <span class="substat-key">월 공헌이익</span>
+                <span id="impContribVal" class="substat-val num">8,400,000원</span>
+              </div>
+              <div class="substat-row">
+                <span class="substat-key">손익분기 대비 매출</span>
+                <span id="impGapVal" class="substat-val is-ok num">+1,428,571원</span>
+              </div>
+              <div class="substat-row">
+                <span class="substat-key">안전한계율</span>
+                <span id="impSafetyVal" class="substat-val is-ok num">+4.8%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Improvement Summary Strip -->
+        <div class="delta-strip" aria-label="개선 효과 핵심 요약">
+          <div class="delta-item">
+            <div class="delta-label">월 영업손익 개선</div>
+            <div id="deltaProfitVal" class="delta-value is-ok num">+1,900,000원</div>
+            <div id="deltaProfitSub" class="delta-sub num">+190만원 · 흑자 전환</div>
+          </div>
+          <div class="delta-item">
+            <div class="delta-label">연간 환산 개선액</div>
+            <div id="deltaAnnualVal" class="delta-value is-ok num">+22,800,000원</div>
+            <div class="delta-sub">월 개선액 × 12개월</div>
+          </div>
+          <div class="delta-item">
+            <div class="delta-label">손익분기점 변동</div>
+            <div id="deltaBepVal" class="delta-value is-ok num">−7,428,571원</div>
+            <div id="deltaBepSub" class="delta-sub num">−20.6% 하향</div>
+          </div>
+          <div class="delta-item">
+            <div class="delta-label">안전한계율 변화</div>
+            <div id="deltaSafetyVal" class="delta-value is-ok num">+24.8%p</div>
+            <div id="deltaSafetySub" class="delta-sub num">−20.0% → +4.8%</div>
+          </div>
+        </div>
+
+        <!-- Profit Improvement Decomposition -->
+        <div id="section-decompose" class="decompose-section">
+          <div class="decompose-head">
+            <h3 class="decompose-title">월 영업손익 변화 요인 분해</h3>
+            <span id="decomposeSummary" class="decompose-total num">총 변화 +1,900,000원 = 이익률 +900,000원 + 고정비 +1,000,000원</span>
+          </div>
+
+          <div class="stack-bar" role="img" id="decomposeBar" aria-label="이익률 개선과 고정비 절감의 기여 비중 막대">
+            <div id="barMarginSeg" class="stack-seg stack-seg--margin" style="flex-basis: 47.4%;"></div>
+            <div id="barFixedSeg" class="stack-seg stack-seg--fixed" style="flex-basis: 52.6%;"></div>
+          </div>
+
+          <div class="decompose-grid">
+            <div class="decompose-card">
+              <div class="decompose-row">
+                <span class="decompose-name">
+                  <span class="swatch swatch--margin" aria-hidden="true"></span>
+                  공헌이익률 개선 효과
+                </span>
+                <span id="marginEffectVal" class="decompose-val is-ok num">+900,000원</span>
+              </div>
+              <div id="marginEffectFormula" class="decompose-formula num">
+                3,000만원 × (+3.0%p) · 전체 기여 47.4%
+              </div>
+            </div>
+
+            <div class="decompose-card">
+              <div class="decompose-row">
+                <span class="decompose-name">
+                  <span class="swatch swatch--fixed" aria-hidden="true"></span>
+                  고정비 절감 효과
+                </span>
+                <span id="fixedEffectVal" class="decompose-val is-ok num">+1,000,000원</span>
+              </div>
+              <div id="fixedEffectFormula" class="decompose-formula num">
+                900만원 − 800만원 · 전체 기여 52.6%
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lower 2-Column Analytics: CVP Chart + Revenue Ladder Table -->
+    <section id="section-chart" class="analytics-grid" aria-label="손익분기 그래프 및 매출 구간별 비교">
+      <!-- Left: Inline SVG CVP Chart -->
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">매출별 영업손익·손익분기 비교 그래프</h2>
+          <span class="panel-sub">가로축: 월매출 / 세로축: 월 영업손익</span>
+        </div>
+
+        <div class="chart-legend" aria-hidden="true">
+          <span class="legend-item">
+            <span class="legend-line legend-line--before"></span>
+            현재 구조
+          </span>
+          <span class="legend-item">
+            <span class="legend-line legend-line--after"></span>
+            개선 후 구조
+          </span>
+          <span class="legend-item">
+            <span class="legend-line legend-line--sales"></span>
+            공통 월매출
+          </span>
+        </div>
+
+        <div class="chart-wrap">
+          <svg
+            id="cvpChart"
+            class="cvp-svg"
+            viewBox="0 0 640 310"
+            role="img"
+            aria-label="현재 구조와 개선 후 구조의 매출별 영업손익 및 손익분기점 비교 그래프"
+          ></svg>
+        </div>
+
+        <p id="chartCaption" class="chart-caption num">
+          공통 월매출 3,000만원 선에서 현재 구조(−150만원)가 개선 후 구조(+40만원)로 상향되며, 손익분기점이 3,600만원에서 2,857만원으로 왼쪽(낮은 매출)으로 이동합니다.
+        </p>
+      </div>
+
+      <!-- Right: Revenue Ladder Table -->
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">매출 구간별 전후 영업손익표</h2>
+          <span class="panel-sub">행 클릭 시 공통 월매출 적용</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table data-table--interactive" aria-label="매출 구간별 전후 월 영업손익 비교표">
+            <thead>
+              <tr>
+                <th scope="col">공통 월매출</th>
+                <th scope="col">현재 손익</th>
+                <th scope="col">개선 후 손익</th>
+                <th scope="col">월 개선 차액</th>
+              </tr>
+            </thead>
+            <tbody id="revenueTableBody"></tbody>
+          </table>
+        </div>
+
+        <p class="table-hint">
+          동일한 매출 수준에서 구조 개선 효과를 비교합니다. 원하는 매출 행을 클릭하면 위 입력값에 바로 반영됩니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- Saved Scenarios Comparison Ledger -->
+    <section id="section-scenarios" class="panel scenarios-panel" aria-labelledby="scenariosTitle">
+      <div class="panel-head">
+        <div>
+          <h2 id="scenariosTitle" class="panel-title">저장된 개선 시나리오 비교함</h2>
+        </div>
+        <div class="scenarios-actions">
+          <button type="button" id="saveScenarioTopBtn" class="btn btn-secondary btn-sm">현재 조건 저장</button>
+          <button type="button" id="clearScenariosBtn" class="btn btn-ghost btn-sm" hidden>전체 삭제</button>
+        </div>
+      </div>
+
+      <div id="scenariosEmpty" class="empty-state">
+        <p>아직 저장된 비교 시나리오가 없습니다. 현재 조건을 저장해 여러 개선안을 한눈에 비교해 보세요.</p>
+        <button type="button" id="saveFirstScenarioBtn" class="btn btn-secondary btn-sm">첫 시나리오 저장</button>
+      </div>
+
+      <div id="scenariosTableWrap" class="table-wrap" hidden>
+        <table class="data-table" aria-label="저장된 개선 시나리오 비교표">
+          <thead>
+            <tr>
+              <th scope="col">시나리오</th>
+              <th scope="col">공통 월매출</th>
+              <th scope="col">현재 → 개선 이익률</th>
+              <th scope="col">현재 → 개선 고정비</th>
+              <th scope="col">개선 후 월 손익</th>
+              <th scope="col">개선 후 손익분기점</th>
+              <th scope="col">월 손익 개선</th>
+              <th scope="col">관리</th>
+            </tr>
+          </thead>
+          <tbody id="scenariosTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Formula Reference Strip -->
+    <section class="formula-strip" aria-label="계산 공식 안내">
+      <div class="formula-list">
+        <span class="formula-item"><strong>월 영업손익</strong> = 공통 월매출 × 공헌이익률 − 월 고정비</span>
+        <span class="formula-item"><strong>손익분기점 매출</strong> = 월 고정비 ÷ 공헌이익률</span>
+        <span class="formula-item"><strong>안전한계율</strong> = (공통 월매출 − 손익분기점 매출) ÷ 공통 월매출</span>
+      </div>
+      <span>표시 시 원 단위 반올림 · 중간값 무반올림 계산</span>
+    </section>
+
+    <!-- Footer -->
+    <footer class="page-footer">
+      <span>49-4. 손익분기점 개선 계산기 (281쪽) · 교육 및 의사결정 시뮬레이션용</span>
+      <span>실제 세무·회계 손익과 차이가 있을 수 있으며, 전후 비교는 동일 월매출 가정을 따릅니다.</span>
+    </footer>
+  </main>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

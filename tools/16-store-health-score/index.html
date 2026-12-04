@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>귀금속점 경영진단 간이 평가표 | 교재 46-5 점수표</title>
+    <meta
+      name="description"
+      content="매출·수익성, 상품·재고, 고객·상권, 자금·정산, 운영·마케팅 5개 영역을 1~5점으로 평가해 총점, 등급, 오각형 진단 차트, 우선 개선영역을 확인하는 경영진단 도구입니다."
+    />
+    <meta property="og:title" content="귀금속점 경영진단 간이 평가표" />
+    <meta
+      property="og:description"
+      content="5개 경영 영역을 1~5점으로 진단하고 총점·등급·우선 개선영역을 즉시 확인합니다."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-group">
+          <span class="brand-meta">P16 · 46-5. 경영진단 점수표 · 269쪽</span>
+          <h1 class="brand-title">귀금속점 경영진단 간이 평가표</h1>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="btn-copy-top" class="btn btn-subtle">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+              <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+            </svg>
+            <span class="btn-label-hide-sm">결과 복사</span>
+          </button>
+          <button type="button" id="btn-reset-top" class="btn btn-subtle">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            <span class="btn-label-hide-sm">초기화</span>
+          </button>
+          <button type="button" id="btn-theme" class="btn btn-icon" aria-label="테마 전환"></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Primary 2-Column Workspace -->
+      <section class="workspace-grid" aria-label="5개 영역 경영진단 입력 및 결과">
+        <!-- Left Column: 5 Domain Sliders -->
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 class="card-title">5개 경영 영역 자가 평가 (각 1 ~ 5점)</h2>
+              <p class="card-subtitle">슬라이더나 점수 버튼을 눌러 현재 매장 수준을 선택하세요. (동일 배점)</p>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <div class="preset-strip" aria-label="빠른 예시 선택">
+              <span class="preset-strip-label">예시 불러오기</span>
+              <button type="button" class="preset-btn" data-score-preset="default">기본값 (모두 3점 · 60점)</button>
+              <button type="button" class="preset-btn" data-score-preset="early">창업 초기 (56점)</button>
+              <button type="button" class="preset-btn" data-score-preset="stable">안정 운영 (80점)</button>
+            </div>
+
+            <div id="domain-list" class="domain-list"></div>
+
+            <div class="memo-field">
+              <label for="input-memo" class="memo-label">진단 메모 · 시점 (선택, 이력 저장용)</label>
+              <input
+                id="input-memo"
+                type="text"
+                maxlength="40"
+                placeholder="예: 2026년 2분기 매장 정기 진단"
+                class="input-text"
+              />
+            </div>
+
+            <div class="form-actions">
+              <button type="button" id="btn-save-history" class="btn btn-primary btn-grow">
+                진단 이력에 저장
+              </button>
+              <button type="button" id="btn-copy" class="btn">결과 복사</button>
+              <button type="button" id="btn-reset" class="btn btn-subtle">기본값 초기화</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Right Column: Score, Grade, Radar Chart & Priority Areas -->
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 class="card-title">경영진단 종합 결과</h2>
+              <p class="card-subtitle">점수 합계 ÷ 25 × 100 환산 총점, 등급 및 우선 개선영역</p>
+            </div>
+          </div>
+
+          <div class="result-body">
+            <!-- Hero Score & Grade -->
+            <div id="score-hero" class="score-hero grade-warn">
+              <div class="score-hero-top">
+                <div class="score-num-wrap">
+                  <strong id="score-big" class="score-big tabular">60점</strong>
+                  <span class="score-max tabular">/ 100점</span>
+                </div>
+                <div class="score-grade-wrap">
+                  <strong id="score-grade" class="score-grade">개선 필요</strong>
+                  <span id="score-raw" class="score-raw tabular">합계 15 / 25점 (동일 배점)</span>
+                </div>
+              </div>
+              <div class="score-bar-track" aria-hidden="true">
+                <div id="score-bar-fill" class="score-bar-fill" style="width: 60%"></div>
+              </div>
+              <p id="score-summary-text" class="score-summary-text"></p>
+            </div>
+
+            <!-- Pure SVG 5-Axis Radar Chart -->
+            <div class="radar-box" aria-label="5개 영역 균형 레이더 차트">
+              <p class="radar-title">5개 영역 균형 분포 (점선: 3점 보통 기준)</p>
+              <svg
+                id="radar-svg"
+                class="radar-svg"
+                viewBox="0 0 320 286"
+                role="img"
+                aria-label="5개 경영 영역 오각형 레이더 차트"
+              ></svg>
+            </div>
+
+            <!-- Priority Improvement Areas -->
+            <div class="priority-box" aria-label="우선 개선영역">
+              <div class="priority-head">
+                <h3 class="priority-title">우선 개선영역</h3>
+                <span id="priority-meta" class="priority-meta tabular"></span>
+              </div>
+              <ul id="priority-list" class="priority-list"></ul>
+              <div id="priority-none" class="priority-none is-hidden">
+                우선 개선영역 없음 — 모든 영역이 4점 이상으로 안정적입니다.
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Lower Analytics: Domain Breakdown + Grade Boundary Table -->
+      <section class="analytics-grid" aria-label="영역별 환산표 및 등급 기준">
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 class="card-title">영역별 점수 환산표</h2>
+              <p class="card-subtitle">동일 배점 기준 각 영역 만점은 20점(1점당 4점)입니다.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>평가 영역</th>
+                    <th>평가 점수</th>
+                    <th>환산 점수</th>
+                    <th>진단 상태</th>
+                  </tr>
+                </thead>
+                <tbody id="detail-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 class="card-title">등급 구간 및 선정 규칙 (임시 기준)</h2>
+              <p class="card-subtitle">원본 규칙 확정 시 app.js의 GRADES·PRIORITY_MAX에서 변경할 수 있습니다.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>총점 구간</th>
+                    <th>진단 등급</th>
+                  </tr>
+                </thead>
+                <tbody id="grade-table-body"></tbody>
+              </table>
+            </div>
+            <p class="table-caption">
+              ※ 우선 개선영역 선정 기준(임시): 5개 영역 중 최저점이 3점 이하이면 최저점에 해당하는 영역을 모두 표시하며, 최저점이 4점 이상이면 ‘없음’으로 표시합니다.
+            </p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Diagnostic History Ledger -->
+      <section class="history-section" aria-label="경영진단 이력 비교함">
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 class="card-title">정기 경영진단 이력 비교함</h2>
+              <p id="history-count-label" class="card-subtitle">저장된 진단 이력 없음</p>
+            </div>
+            <div class="header-actions">
+              <button type="button" id="btn-copy-history" class="btn btn-subtle" disabled>이력 복사</button>
+              <button type="button" id="btn-clear-history" class="btn btn-danger-ghost" disabled>전체 삭제</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="history-empty" class="empty-box">
+              저장된 진단 이력이 없습니다. 상단에서 점수를 입력한 뒤 <strong>진단 이력에 저장</strong>을 누르면 분기별·월별 매장 개선 추이를 비교할 수 있습니다.
+            </div>
+            <div id="history-table-wrap" class="table-scroll is-hidden">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>진단 메모</th>
+                    <th>총점</th>
+                    <th>등급</th>
+                    <th>우선 개선영역</th>
+                    <th>관리</th>
+                  </tr>
+                </thead>
+                <tbody id="history-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <footer class="page-footer">
+        <span>
+          ※ 본 평가표는 교재 46-5의 동일 배점 제안식(점수 합계 ÷ 25 × 100)을 적용한 간이 경영진단 도구입니다.
+        </span>
+        <span>
+          ※ 등급 경계(80/70/50점)와 우선 개선영역 선정 조건(최저점 3점 이하)은 임시 구성이며, 교재 원본 규칙에 맞춰 app.js 상단의 GRADES 배열과 PRIORITY_MAX 상수에서 즉시 변경할 수 있습니다.
+        </span>
+      </footer>
+    </main>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>

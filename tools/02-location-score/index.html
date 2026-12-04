@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>창업 입지 평가 시뮬레이터 — 출점 가능성 평가표</title>
+    <meta
+      name="description"
+      content="고객 수요·경쟁 환경·입지 접근성·수익성·공급물류 5개 항목의 배점 가중치로 출점 가능성 점수와 해석을 산출하는 창업 입지 평가 시뮬레이터입니다."
+    />
+    <meta property="og:title" content="창업 입지 평가 시뮬레이터 — 출점 가능성 평가표" />
+    <meta
+      property="og:description"
+      content="고객 수요·경쟁 환경·입지 접근성·수익성·공급물류 5개 항목의 배점 가중치로 출점 가능성 점수와 해석을 산출하는 창업 입지 평가 시뮬레이터입니다."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <!-- Strict 3-Zone Top Navigation Bar -->
+      <header class="site-header">
+        <div class="container header-inner">
+          <a href="#evaluator" class="brand-link">창업 입지 평가 시뮬레이터</a>
+
+          <nav class="site-nav" aria-label="주요 섹션 이동">
+            <a href="#evaluator">평가 입력</a>
+            <a href="#breakdown">항목별 산출</a>
+            <a href="#criteria">판정 기준표</a>
+            <a href="#compare">
+              후보지 비교<span id="nav-compare-count" class="nav-count tabular"></span>
+            </a>
+          </nav>
+
+          <button type="button" id="header-reset-btn" class="btn-header-reset">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            <span>기본값 초기화</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <div class="container">
+          <!-- SECTION 0: Hero + Interactive Sandbox -->
+          <section id="evaluator" class="section-block">
+            <div class="hero-header">
+              <div class="hero-copy">
+                <div class="meta-kicker">
+                  <span>P02</span>
+                  <span aria-hidden="true">·</span>
+                  <span>교재 14-5. 출점 가능성 평가표</span>
+                  <span aria-hidden="true">·</span>
+                  <span>89쪽</span>
+                  <span aria-hidden="true">·</span>
+                  <span class="meta-path">/tools/02-location-score/</span>
+                </div>
+
+                <h1 class="hero-title">출점 가능성 가중치 평가 시뮬레이터</h1>
+
+                <p class="hero-desc">
+                  고객 수요·경쟁 환경·입지 접근성·수익성·공급물류 5개 항목에 1~5점을 입력하면
+                  항목별 배점(<span class="hero-weights tabular">25·20·20·25·10</span>)을
+                  반영한 총점과 출점 해석을 즉시 산출합니다.
+                </p>
+              </div>
+
+              <div id="feedback-region" class="feedback-region" aria-live="polite"></div>
+            </div>
+
+            <!-- Quick Scenario Presets -->
+            <div id="preset-bar" class="preset-bar"></div>
+
+            <!-- 2-Zone Sandbox Layout -->
+            <div class="sandbox-grid">
+              <!-- LEFT: 5 Criteria Input Deck -->
+              <div class="surface-panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">평가 항목별 점수 입력 (1~5점)</h2>
+                    <p class="panel-subtitle">
+                      산출식: <span class="mono" style="color:#334155">항목 점수 ÷ 5 × 배점</span> · 기본값 각 3점
+                    </p>
+                  </div>
+
+                  <div class="panel-header-actions">
+                    <span class="tabular">배점 합계 <strong class="mono" style="color:#0F172A">100</strong>점</span>
+                    <button type="button" id="panel-reset-btn" class="btn-link-reset">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                        <path d="M3 3v5h5"></path>
+                      </svg>
+                      <span>각 3점으로 재설정</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div id="criteria-list" class="criteria-list"></div>
+              </div>
+
+              <!-- RIGHT: Sticky Evaluation Result Stage -->
+              <aside class="surface-panel results-aside">
+                <!-- Gauge + Interpretation + Stacked Bar -->
+                <div class="aside-section">
+                  <div class="aside-header">
+                    <h2 class="aside-heading">종합 평가 결과</h2>
+                    <span id="tier-range-top" class="mono tabular aside-sub">60 ~ 79점</span>
+                  </div>
+
+                  <div id="gauge-container" class="gauge-wrap"></div>
+                  <div id="verdict-box" class="verdict-box" data-tier="caution"></div>
+
+                  <div class="sum-block">
+                    <div class="sum-row">
+                      <span>가중 합산식</span>
+                      <span id="sum-formula" class="sum-formula tabular"></span>
+                    </div>
+                    <div id="stacked-bar" class="stacked-bar" aria-label="100점 기준 항목별 기여도 막대"></div>
+                    <div id="stacked-legend" class="stacked-legend tabular"></div>
+                  </div>
+                </div>
+
+                <!-- 5-Axis Radar Chart + Auto Diagnostic -->
+                <div class="aside-section">
+                  <div class="aside-header">
+                    <h3 class="aside-heading" style="font-size:12px">5대 항목 균형 프로파일</h3>
+                    <span class="aside-sub">축 클릭 시 항목 이동</span>
+                  </div>
+                  <div id="radar-container" class="radar-wrap"></div>
+                  <div id="diagnostic-box" class="diagnostic-box"></div>
+                </div>
+
+                <!-- Save Candidate & Copy Report -->
+                <div class="aside-actions-section">
+                  <div class="input-pair">
+                    <div>
+                      <label for="site-name-input" class="sr-only">후보지 명칭</label>
+                      <input
+                        id="site-name-input"
+                        type="text"
+                        class="text-input"
+                        placeholder="후보지명 (예: A상권 1층 코너)"
+                        maxlength="40"
+                      />
+                    </div>
+                    <div>
+                      <label for="site-memo-input" class="sr-only">간단 메모</label>
+                      <input
+                        id="site-memo-input"
+                        type="text"
+                        class="text-input"
+                        placeholder="메모 (예: 월세 280만원, 역 도보 3분)"
+                        maxlength="60"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="btn-row">
+                    <button type="button" id="save-candidate-btn" class="btn-primary">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path>
+                        <line x1="12" x2="12" y1="7" y2="13"></line>
+                        <line x1="15" x2="9" y1="10" y2="10"></line>
+                      </svg>
+                      <span>후보지 비교함에 저장</span>
+                    </button>
+
+                    <button type="button" id="copy-report-btn" class="btn-secondary">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                      </svg>
+                      <span>결과 복사</span>
+                    </button>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </section>
+
+          <!-- SECTION 1: Weighted Breakdown Table -->
+          <section id="breakdown" class="section-block">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">01. 항목별 가중치 및 점수 산출 내역</h2>
+                <p class="section-sub">
+                  각 항목은 5점 만점 평가 점수를 배점 비율로 환산하여 총 100점 만점으로 합산합니다.
+                </p>
+              </div>
+              <span id="breakdown-total-badge" class="mono tabular" style="font-size:12px;color:#475569"></span>
+            </div>
+
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>평가 항목</th>
+                    <th class="text-right">배점</th>
+                    <th class="text-right">입력 점수</th>
+                    <th>수준</th>
+                    <th class="text-right">산출식 (점수 ÷ 5 × 배점)</th>
+                    <th class="text-right">환산 점수</th>
+                  </tr>
+                </thead>
+                <tbody id="breakdown-body"></tbody>
+                <tfoot id="breakdown-foot"></tfoot>
+              </table>
+            </div>
+          </section>
+
+          <!-- SECTION 2: Score Tiers Criteria -->
+          <section id="criteria" class="section-block">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">02. 점수 구간별 출점 판정 기준표</h2>
+                <p class="section-sub">
+                  전 항목 기본 3점(60점)은 ‘신중한 검토’ 구간에 해당하며, 구간 경계는 교재 원본 규칙에 맞춰 활용할 수 있습니다.
+                </p>
+              </div>
+            </div>
+            <div id="tiers-grid" class="tiers-grid"></div>
+          </section>
+
+          <!-- SECTION 3: Saved Candidate Comparison -->
+          <section id="compare" class="section-block">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">03. 후보지 시뮬레이션 비교</h2>
+                <p class="section-sub">
+                  여러 후보지의 점수를 저장해 나란히 비교하고, 언제든 시뮬레이터로 다시 불러와 조건을 조정해 볼 수 있습니다.
+                </p>
+              </div>
+              <span id="compare-count-label" class="tabular" style="font-size:12px;color:#64748B"></span>
+            </div>
+            <div id="compare-container"></div>
+          </section>
+        </div>
+      </main>
+
+      <!-- Quiet Editorial Footer -->
+      <footer class="site-footer">
+        <div class="container footer-inner">
+          <div>P02 창업 입지 평가 시뮬레이터 · 교재 14-5. 출점 가능성 평가표 (89쪽)</div>
+          <div class="footer-weights tabular">
+            배점 구성: 고객 수요 25 · 경쟁 환경 20 · 입지 접근성 20 · 수익성 25 · 공급물류 10
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>

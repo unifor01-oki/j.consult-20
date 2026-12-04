@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>온라인 광고 성과 시뮬레이션 | 교재 39-5 수익성 계산기</title>
+    <meta
+      name="description"
+      content="광고비, 클릭당 비용(CPC), 객단가, 공헌이익률, 단계별 전환율을 입력해 예상 클릭·문의·구매·매출·광고비 차감 후 공헌이익과 온라인 광고 채널별 수익성을 시뮬레이션합니다."
+    />
+    <meta property="og:title" content="온라인 광고 성과 시뮬레이션" />
+    <meta
+      property="og:description"
+      content="네이버 검색·인스타그램·당근마켓·유튜브·카카오·스마트스토어 등 온라인 광고 채널별 퍼널과 수익성을 실시간 시뮬레이션합니다."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-group">
+          <span class="brand-meta">P12 · 39-5. 온라인 광고 수익성 계산기 · 227쪽</span>
+          <h1 class="brand-title">온라인 광고 성과 시뮬레이션</h1>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="btn-copy-top" class="btn btn-subtle">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+              <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+            </svg>
+            <span class="btn-label-hide-sm">결과 복사</span>
+          </button>
+          <button type="button" id="btn-reset-top" class="btn btn-subtle">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            <span class="btn-label-hide-sm">초기화</span>
+          </button>
+          <button type="button" id="btn-theme" class="btn btn-icon" aria-label="테마 전환"></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Channel Selector Strip (Textbook Default + 6 Practical Online Ad Channels) -->
+      <section class="channel-strip" aria-label="온라인 광고 채널 선택">
+        <div class="channel-strip-head">
+          <span class="channel-strip-title">광고 채널 선택 (채널별 입력값 독립 보관)</span>
+          <span class="channel-strip-hint">교재 기본값 외에도 대표 온라인 광고 채널별 수익성을 바로 비교할 수 있습니다.</span>
+        </div>
+        <div id="channel-tabs" class="channel-tabs" role="tablist" aria-label="온라인 광고 채널 탭"></div>
+        <div id="channel-info-bar" class="channel-info-bar"></div>
+      </section>
+
+      <!-- Primary 2-Column Workspace -->
+      <section class="workspace-grid" aria-label="광고 조건 입력 및 퍼널 성과 결과">
+        <!-- Left Column: Inputs -->
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 class="card-title">광고비 · 단가 · 전환율 입력</h2>
+              <p class="card-subtitle">기대건수는 소수점(최대 2자리)을 허용하며, CPC가 0원이면 계산하지 않습니다.</p>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <div id="global-error" class="error-banner is-hidden" role="alert"></div>
+
+            <!-- Block 1: Budget & CPC -->
+            <div class="form-block">
+              <h3 class="block-heading">1. 집행 예산 및 클릭 단가</h3>
+              <div class="field-grid">
+                <div class="field">
+                  <div class="field-header">
+                    <label for="input-budget" class="field-label">월 광고비</label>
+                    <span id="hint-budget-man" class="field-hint tabular">100만원</span>
+                  </div>
+                  <div class="input-wrap">
+                    <input
+                      id="input-budget"
+                      type="number"
+                      inputmode="numeric"
+                      min="0"
+                      step="100000"
+                      class="input-control"
+                      value="1000000"
+                    />
+                    <span class="input-unit">원</span>
+                  </div>
+                  <span id="err-budget" class="field-error"></span>
+                </div>
+
+                <div class="field">
+                  <div class="field-header">
+                    <label for="input-cpc" class="field-label">클릭당 비용 (CPC)</label>
+                    <span class="field-hint">0원 초과 필수</span>
+                  </div>
+                  <div class="input-wrap">
+                    <input
+                      id="input-cpc"
+                      type="number"
+                      inputmode="numeric"
+                      min="0"
+                      step="50"
+                      class="input-control"
+                      value="1000"
+                    />
+                    <span class="input-unit">원</span>
+                  </div>
+                  <span id="err-cpc" class="field-error"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Block 2: AOV & Contribution Margin -->
+            <div class="form-block">
+              <h3 class="block-heading">2. 객단가 및 공헌이익률</h3>
+              <div class="field-grid">
+                <div class="field field-full">
+                  <div class="field-header">
+                    <label for="input-aov" class="field-label">평균 객단가 (건당 매출)</label>
+                    <span id="hint-aov-man" class="field-hint tabular">30만원</span>
+                  </div>
+                  <div class="input-wrap">
+                    <input
+                      id="input-aov"
+                      type="number"
+                      inputmode="numeric"
+                      min="0"
+                      step="10000"
+                      class="input-control"
+                      value="300000"
+                    />
+                    <span class="input-unit">원</span>
+                  </div>
+                  <span id="err-aov" class="field-error"></span>
+                </div>
+
+                <div class="field">
+                  <div class="field-header">
+                    <label for="select-margin" class="field-label">공헌이익률 선택</label>
+                    <span class="field-hint">5~80% (5% 단위)</span>
+                  </div>
+                  <select id="select-margin" class="select-control" aria-label="공헌이익률 선택"></select>
+                </div>
+
+                <div class="field">
+                  <div class="field-header">
+                    <label for="input-margin-custom" class="field-label">직접 입력</label>
+                    <span class="field-hint">0 ~ 100%</span>
+                  </div>
+                  <div class="input-wrap">
+                    <input
+                      id="input-margin-custom"
+                      type="number"
+                      inputmode="decimal"
+                      min="0"
+                      max="100"
+                      step="0.5"
+                      class="input-control"
+                      value="25"
+                    />
+                    <span class="input-unit">%</span>
+                  </div>
+                  <span id="err-margin" class="field-error"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Block 3: Funnel Conversion Rates -->
+            <div class="form-block">
+              <h3 class="block-heading">3. 단계별 전환율</h3>
+
+              <div class="slider-field">
+                <div class="slider-top">
+                  <div>
+                    <label for="input-click-inq" class="field-label">클릭 → 문의 전환율</label>
+                    <div class="field-hint">슬라이더 0~50% (직접 입력 시 최대 100%)</div>
+                  </div>
+                  <div class="slider-num-group">
+                    <input
+                      id="input-click-inq"
+                      type="number"
+                      inputmode="decimal"
+                      min="0"
+                      max="100"
+                      step="0.5"
+                      class="input-rate"
+                      value="10"
+                    />
+                    <span class="field-label">%</span>
+                  </div>
+                </div>
+                <input
+                  id="slider-click-inq"
+                  type="range"
+                  min="0"
+                  max="50"
+                  step="0.5"
+                  value="10"
+                  class="range-slider"
+                  aria-label="클릭에서 문의 전환율 슬라이더"
+                />
+                <div class="slider-ticks tabular" aria-hidden="true">
+                  <span>0%</span>
+                  <span>10%</span>
+                  <span>25%</span>
+                  <span>50%</span>
+                </div>
+                <span id="err-click-inq" class="field-error"></span>
+              </div>
+
+              <div class="slider-field" style="margin-top: 14px;">
+                <div class="slider-top">
+                  <div>
+                    <label for="input-inq-pur" class="field-label">문의 → 구매 전환율</label>
+                    <div class="field-hint">슬라이더 0~100%</div>
+                  </div>
+                  <div class="slider-num-group">
+                    <input
+                      id="input-inq-pur"
+                      type="number"
+                      inputmode="decimal"
+                      min="0"
+                      max="100"
+                      step="1"
+                      class="input-rate"
+                      value="20"
+                    />
+                    <span class="field-label">%</span>
+                  </div>
+                </div>
+                <input
+                  id="slider-inq-pur"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value="20"
+                  class="range-slider"
+                  aria-label="문의에서 구매 전환율 슬라이더"
+                />
+                <div class="slider-ticks tabular" aria-hidden="true">
+                  <span>0%</span>
+                  <span>25%</span>
+                  <span>50%</span>
+                  <span>75%</span>
+                  <span>100%</span>
+                </div>
+                <span id="err-inq-pur" class="field-error"></span>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" id="btn-copy" class="btn btn-primary btn-grow">현재 채널 결과 복사</button>
+              <button type="button" id="btn-reset" class="btn btn-subtle">현재 채널 초기화</button>
+              <button type="button" id="btn-reset-all" class="btn btn-subtle">전체 기본값 복원</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Right Column: Funnel & Profit Output -->
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 class="card-title">예상 퍼널 및 수익성 결과</h2>
+              <p class="card-subtitle">클릭 → 문의 → 구매 전환에 따른 예상 매출과 광고비 차감 후 공헌이익입니다.</p>
+            </div>
+          </div>
+
+          <div class="result-body">
+            <!-- Hero Revenue & Net Contribution -->
+            <div class="hero-row">
+              <div class="hero-tile">
+                <span class="hero-label">예상 매출</span>
+                <strong id="hero-revenue" class="hero-val tabular">6,000,000원</strong>
+                <span id="hero-revenue-sub" class="hero-sub tabular">600만원 · 예상 구매 20건</span>
+              </div>
+              <div id="hero-profit-tile" class="hero-tile is-profit-pos">
+                <span class="hero-label">광고비 차감 후 공헌이익</span>
+                <strong id="hero-profit" class="hero-val tabular">500,000원</strong>
+                <span id="hero-profit-sub" class="hero-sub tabular">50만원 · 광고비 차감 후 순공헌 흑자</span>
+              </div>
+            </div>
+
+            <!-- 3-Step Expected Funnel Counts -->
+            <div class="funnel-grid">
+              <div class="funnel-card">
+                <span class="funnel-step">1단계 · 예상 클릭</span>
+                <strong id="funnel-clicks" class="funnel-count tabular">1,000건</strong>
+                <span id="funnel-clicks-meta" class="funnel-meta tabular">100만원 ÷ 1,000원</span>
+              </div>
+              <div class="funnel-card">
+                <span class="funnel-step">2단계 · 예상 문의</span>
+                <strong id="funnel-inquiries" class="funnel-count tabular">100건</strong>
+                <span id="funnel-inquiries-meta" class="funnel-meta tabular">클릭→문의 10%</span>
+              </div>
+              <div class="funnel-card">
+                <span class="funnel-step">3단계 · 예상 구매</span>
+                <strong id="funnel-purchases" class="funnel-count tabular">20건</strong>
+                <span id="funnel-purchases-meta" class="funnel-meta tabular">문의→구매 20%</span>
+              </div>
+            </div>
+
+            <!-- Visual Funnel Bars -->
+            <div class="funnel-bars" aria-label="단계별 전환 퍼널 막대">
+              <p class="funnel-bars-title">전환 퍼널 흐름</p>
+              <div class="fbar-row">
+                <span class="fbar-label">예상 클릭</span>
+                <div class="fbar-track"><div id="fbar-click-fill" class="fbar-fill fbar-click" style="width: 100%"></div></div>
+                <span id="fbar-click-val" class="fbar-val tabular">1,000건</span>
+              </div>
+              <div class="fbar-row">
+                <span class="fbar-label">예상 문의</span>
+                <div class="fbar-track"><div id="fbar-inq-fill" class="fbar-fill fbar-inquiry" style="width: 10%"></div></div>
+                <span id="fbar-inq-val" class="fbar-val tabular">100건 (10.0%)</span>
+              </div>
+              <div class="fbar-row">
+                <span class="fbar-label">예상 구매</span>
+                <div class="fbar-track"><div id="fbar-pur-fill" class="fbar-fill fbar-purchase" style="width: 2%"></div></div>
+                <span id="fbar-pur-val" class="fbar-val tabular">20건 (2.00%)</span>
+              </div>
+            </div>
+
+            <!-- P&L Breakdown -->
+            <div class="pnl-list" aria-label="수익성 계산 내역">
+              <div class="pnl-row">
+                <div class="pnl-left">
+                  <span class="pnl-label">예상 매출</span>
+                  <span id="pnl-rev-formula" class="pnl-formula tabular"></span>
+                </div>
+                <span id="pnl-rev-val" class="pnl-val tabular"></span>
+              </div>
+              <div class="pnl-row">
+                <div class="pnl-left">
+                  <span class="pnl-label">공헌이익 (광고비 차감 전)</span>
+                  <span id="pnl-contrib-formula" class="pnl-formula tabular"></span>
+                </div>
+                <span id="pnl-contrib-val" class="pnl-val tabular"></span>
+              </div>
+              <div class="pnl-row">
+                <div class="pnl-left">
+                  <span class="pnl-label">집행 광고비 차감</span>
+                  <span class="pnl-formula">월 광고비 지출액</span>
+                </div>
+                <span id="pnl-ad-val" class="pnl-val tabular"></span>
+              </div>
+              <div class="pnl-row is-total">
+                <div class="pnl-left">
+                  <span class="pnl-label">광고비 차감 후 공헌이익</span>
+                  <span id="pnl-net-formula" class="pnl-formula tabular"></span>
+                </div>
+                <span id="pnl-net-val" class="pnl-val tabular"></span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Efficiency KPI Strip -->
+      <section class="kpi-strip" aria-label="핵심 광고 효율 지표">
+        <div class="kpi-mini">
+          <span class="kpi-mini-label">ROAS (광고비 대비 매출)</span>
+          <strong id="kpi-roas" class="kpi-mini-val tabular">—</strong>
+          <span id="kpi-roas-sub" class="kpi-mini-sub tabular">—</span>
+        </div>
+        <div class="kpi-mini">
+          <span class="kpi-mini-label">최종 구매 전환율 (클릭→구매)</span>
+          <strong id="kpi-total-cvr" class="kpi-mini-val tabular">—</strong>
+          <span id="kpi-total-cvr-sub" class="kpi-mini-sub tabular">—</span>
+        </div>
+        <div class="kpi-mini">
+          <span class="kpi-mini-label">구매당 획득비용 (CPA)</span>
+          <strong id="kpi-cpa" class="kpi-mini-val tabular">—</strong>
+          <span id="kpi-cpa-sub" class="kpi-mini-sub tabular">—</span>
+        </div>
+        <div class="kpi-mini">
+          <span class="kpi-mini-label">손익분기 최대 CPC</span>
+          <strong id="kpi-max-cpc" class="kpi-mini-val tabular">—</strong>
+          <span id="kpi-max-cpc-sub" class="kpi-mini-sub tabular">—</span>
+        </div>
+      </section>
+
+      <!-- Multi-Channel Portfolio Comparison & Mix Calculator -->
+      <section aria-label="온라인 광고 채널별 통합 비교 및 예산 믹스">
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 class="card-title">온라인 광고 채널별 수익성 비교 · 미디어 믹스 합산</h2>
+              <p class="card-subtitle">체크박스로 운영할 광고 채널을 조합해 통합 예산과 순공헌이익을 계산합니다. 채널명을 누르면 상단에서 세부 수치를 수정할 수 있습니다.</p>
+            </div>
+            <div class="header-actions">
+              <button type="button" id="btn-copy-mix" class="btn btn-subtle">비교표 복사</button>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <div class="table-scroll">
+              <table class="data-table channel-table">
+                <thead>
+                  <tr>
+                    <th>합산</th>
+                    <th>광고 채널</th>
+                    <th>광고비</th>
+                    <th>CPC</th>
+                    <th>클릭</th>
+                    <th>문의</th>
+                    <th>구매</th>
+                    <th>예상 매출</th>
+                    <th>ROAS</th>
+                    <th>차감 후 공헌이익</th>
+                  </tr>
+                </thead>
+                <tbody id="mix-table-body"></tbody>
+                <tfoot id="mix-table-foot"></tfoot>
+              </table>
+            </div>
+            <p class="table-caption">
+              ※ ‘교재 기본’을 제외한 6개 채널(네이버 검색·플레이스, 인스타그램·메타, 당근마켓, 유튜브 쇼츠, 카카오 비즈, 스마트스토어)의 초기 수치는 업종 특성을 반영한 임의 가정 예시입니다. 실제 운영 데이터에 맞게 각 탭에서 자유롭게 수정하세요.
+            </p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Sensitivity Matrix: CPC vs Inquiry-to-Purchase Rate -->
+      <section aria-label="CPC 및 구매 전환율 민감도 분석">
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 class="card-title">CPC · 구매 전환율 변동 민감도 (차감 후 공헌이익)</h2>
+              <p class="card-subtitle">입찰 경쟁으로 클릭당 단가(CPC)가 오르거나 상담 전환율이 변동할 때 적자 전환 구간을 확인합니다.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="table-scroll">
+              <table class="data-table matrix-table">
+                <thead id="matrix-head"></thead>
+                <tbody id="matrix-body"></tbody>
+              </table>
+            </div>
+            <p id="matrix-caption" class="table-caption"></p>
+          </div>
+        </article>
+      </section>
+
+      <footer class="page-footer">
+        <span>
+          ※ 본 계산기는 직접 입력한 가정값 기반의 온라인 광고 수익성 시뮬레이터입니다. 실제 성과는 시즌성, 키워드 입찰 경쟁, 랜딩페이지 품질, 상담 응대력, 재구매율 등에 따라 달라질 수 있습니다.
+        </span>
+        <span>
+          ※ 기대건수(클릭·문의·구매)는 반올림 오차를 줄이기 위해 소수점을 허용해 계산하며, 광고비 차감 후 공헌이익이 음수이면 붉은색과 마이너스(−) 기호로 표시합니다.
+        </span>
+      </footer>
+    </main>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>

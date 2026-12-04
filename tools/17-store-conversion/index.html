@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>복합매장 전환 손익·매입자금 계산기 | 교재 47-5 수익성 계산기</title>
+    <meta
+      name="description"
+      content="기존 귀금속점을 금거래소 복합매장으로 전환할 때의 월 금 거래규모, 금 거래 이익, 전환 후 월 영업이익과 필요 매입 운전자금을 계산하는 시뮬레이터입니다."
+    />
+    <meta property="og:title" content="복합매장 전환 손익·매입자금 계산기" />
+    <meta
+      property="og:description"
+      content="금거래소 복합매장 전환 시 월 영업이익 개선 효과와 회수기간·예비율 반영 매입 운전자금을 즉시 계산합니다."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-group">
+          <span class="brand-meta">P17 · 47-5. 금거래소 전환 수익성 계산기 · 274쪽</span>
+          <h1 class="brand-title">복합매장 전환 손익·매입자금 계산기</h1>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="btn-copy-top" class="btn btn-subtle">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+              <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+            </svg>
+            <span class="btn-label-hide-sm">결과 복사</span>
+          </button>
+          <button type="button" id="btn-reset-top" class="btn btn-subtle">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            <span class="btn-label-hide-sm">초기화</span>
+          </button>
+          <button type="button" id="btn-theme" class="btn btn-icon" aria-label="테마 전환"></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Primary 2-Column Workspace -->
+      <section class="workspace-grid" aria-label="복합매장 전환 조건 입력 및 손익·운전자금 결과">
+        <!-- Left Column: Inputs -->
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 class="card-title">복합매장 전환 조건 입력</h2>
+              <p class="card-subtitle">금 매입 규모·이익률·기존 손익·회수기간을 조정하면 즉시 반영됩니다.</p>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <div id="global-error" class="error-banner is-hidden" role="alert"></div>
+
+            <!-- Block 1: Gold Trading Volume & Margin -->
+            <div class="form-block">
+              <h3 class="block-heading">1. 금 거래 규모 및 이익률</h3>
+              <div class="field-grid">
+                <div class="field field-full">
+                  <div class="field-header">
+                    <label for="input-daily" class="field-label">일평균 금 매입액</label>
+                    <span id="hint-daily-man" class="field-hint tabular">1,500만원</span>
+                  </div>
+                  <div class="input-wrap">
+                    <input
+                      id="input-daily"
+                      type="number"
+                      inputmode="numeric"
+                      min="0"
+                      step="1000000"
+                      class="input-control"
+                      value="15000000"
+                    />
+                    <span class="input-unit">원</span>
+                  </div>
+                  <div class="preset-row" aria-label="일 매입액 빠른 선택">
+                    <button type="button" class="preset-btn" data-daily-preset="5000000">500만원</button>
+                    <button type="button" class="preset-btn" data-daily-preset="10000000">1,000만원</button>
+                    <button type="button" class="preset-btn" data-daily-preset="15000000">1,500만원 (기본)</button>
+                    <button type="button" class="preset-btn" data-daily-preset="20000000">2,000만원</button>
+                    <button type="button" class="preset-btn" data-daily-preset="30000000">3,000만원</button>
+                  </div>
+                  <span id="err-daily" class="field-error"></span>
+                </div>
+
+                <div class="field">
+                  <div class="slider-field">
+                    <div class="slider-top">
+                      <label for="input-days" class="field-label">월 영업일수</label>
+                      <div class="slider-num-group">
+                        <input
+                          id="input-days"
+                          type="number"
+                          inputmode="numeric"
+                          min="0"
+                          max="31"
+                          step="1"
+                          class="input-compact"
+                          value="25"
+                        />
+                        <span class="field-label">일</span>
+                      </div>
+                    </div>
+                    <input id="slider-days" type="range" min="1" max="31" step="1" value="25" class="range-slider" aria-label="월 영업일수 슬라이더" />
+                  </div>
+                  <span id="err-days" class="field-error"></span>
+                </div>
+
+                <div class="field">
+                  <div class="slider-field">
+                    <div class="slider-top">
+                      <label for="input-margin" class="field-label">금 거래 이익률</label>
+                      <div class="slider-num-group">
+                        <input
+                          id="input-margin"
+                          type="number"
+                          inputmode="decimal"
+                          min="0"
+                          max="100"
+                          step="0.5"
+                          class="input-compact"
+                          value="3"
+                        />
+                        <span class="field-label">%</span>
+                      </div>
+                    </div>
+                    <input id="slider-margin" type="range" min="0" max="15" step="0.5" value="3" class="range-slider" aria-label="금 거래 이익률 슬라이더" />
+                  </div>
+                  <span id="err-margin" class="field-error"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Block 2: Existing Store Profit & Operating Expenses -->
+            <div class="form-block">
+              <h3 class="block-heading">2. 기존 매장 손익 및 월 운영비</h3>
+              <div class="field-grid">
+                <div class="field">
+                  <div class="field-header">
+                    <label for="input-existing" class="field-label">기존 상품 매출총이익</label>
+                    <span id="hint-existing-man" class="field-hint tabular">900만원</span>
+                  </div>
+                  <div class="input-wrap">
+                    <input
+                      id="input-existing"
+                      type="number"
+                      inputmode="numeric"
+                      min="0"
+                      step="500000"
+                      class="input-control"
+                      value="9000000"
+                    />
+                    <span class="input-unit">원</span>
+                  </div>
+                  <span id="err-existing" class="field-error"></span>
+                </div>
+
+                <div class="field">
+                  <div class="field-header">
+                    <label for="input-opex" class="field-label">월 운영비 (고정비)</label>
+                    <span id="hint-opex-man" class="field-hint tabular">1,000만원</span>
+                  </div>
+                  <div class="input-wrap">
+                    <input
+                      id="input-opex"
+                      type="number"
+                      inputmode="numeric"
+                      min="0"
+                      step="500000"
+                      class="input-control"
+                      value="10000000"
+                    />
+                    <span class="input-unit">원</span>
+                  </div>
+                  <span id="err-opex" class="field-error"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Block 3: Purchase Working Capital -->
+            <div class="form-block">
+              <h3 class="block-heading">3. 매입 운전자금 조건 (회수기간 · 예비율)</h3>
+              <div class="field-grid">
+                <div class="field">
+                  <div class="slider-field">
+                    <div class="slider-top">
+                      <label for="input-recovery" class="field-label">정산 회수기간</label>
+                      <div class="slider-num-group">
+                        <input
+                          id="input-recovery"
+                          type="number"
+                          inputmode="decimal"
+                          min="0"
+                          step="1"
+                          class="input-compact"
+                          value="3"
+                        />
+                        <span class="field-label">일</span>
+                      </div>
+                    </div>
+                    <input id="slider-recovery" type="range" min="1" max="14" step="1" value="3" class="range-slider" aria-label="정산 회수기간 슬라이더" />
+                  </div>
+                  <span id="err-recovery" class="field-error"></span>
+                </div>
+
+                <div class="field">
+                  <div class="slider-field">
+                    <div class="slider-top">
+                      <label for="input-reserve" class="field-label">예비자금 가산율</label>
+                      <div class="slider-num-group">
+                        <input
+                          id="input-reserve"
+                          type="number"
+                          inputmode="decimal"
+                          min="0"
+                          step="5"
+                          class="input-compact"
+                          value="20"
+                        />
+                        <span class="field-label">%</span>
+                      </div>
+                    </div>
+                    <input id="slider-reserve" type="range" min="0" max="100" step="5" value="20" class="range-slider" aria-label="예비자금 가산율 슬라이더" />
+                  </div>
+                  <span id="err-reserve" class="field-error"></span>
+                </div>
+
+                <div class="field field-full">
+                  <div class="field-header">
+                    <label for="input-case-memo" class="field-label">전환 시나리오 메모 (선택)</label>
+                    <span class="field-hint">비교함 저장용</span>
+                  </div>
+                  <div class="input-wrap">
+                    <input
+                      id="input-case-memo"
+                      type="text"
+                      maxlength="40"
+                      placeholder="예: 1단계 보수적 전환안 (일 1,500만)"
+                      class="input-control input-text"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" id="btn-save-case" class="btn btn-primary btn-grow">
+                비교함에 저장
+              </button>
+              <button type="button" id="btn-copy" class="btn">결과 복사</button>
+              <button type="button" id="btn-reset" class="btn btn-subtle">기본값 초기화</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Right Column: Results -->
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 class="card-title">복합매장 전환 손익 · 매입 운전자금 결과</h2>
+              <p class="card-subtitle">월 금 거래규모·금 이익·월 영업이익과 필요 매입 운전자금 산출</p>
+            </div>
+          </div>
+
+          <div class="result-body">
+            <!-- 4 Core KPI Tiles -->
+            <div class="kpi-grid">
+              <div class="kpi-tile">
+                <span class="kpi-label">월 금 거래규모</span>
+                <strong id="kpi-volume" class="kpi-value tabular">375,000,000원</strong>
+                <span id="kpi-volume-sub" class="kpi-sub tabular">3억 7,500만원 (25일 영업)</span>
+              </div>
+
+              <div class="kpi-tile is-gold">
+                <span class="kpi-label">월 금 거래 이익</span>
+                <strong id="kpi-gold-profit" class="kpi-value tabular">11,250,000원</strong>
+                <span id="kpi-gold-profit-sub" class="kpi-sub tabular">1,125만원 · 이익률 3%</span>
+              </div>
+
+              <div id="kpi-op-profit-tile" class="kpi-tile is-pos">
+                <span class="kpi-label">전환 후 월 영업이익</span>
+                <strong id="kpi-op-profit" class="kpi-value tabular">10,250,000원</strong>
+                <span id="kpi-op-profit-sub" class="kpi-sub tabular">1,025만원 · 월 영업흑자</span>
+              </div>
+
+              <div class="kpi-tile">
+                <span class="kpi-label">필요 매입 운전자금</span>
+                <strong id="kpi-working-cap" class="kpi-value tabular">54,000,000원</strong>
+                <span id="kpi-working-cap-sub" class="kpi-sub tabular">기본 4,500만원 + 예비 900만원</span>
+              </div>
+            </div>
+
+            <!-- Before vs After Profit Comparison -->
+            <div class="compare-box" aria-label="전환 전후 월 영업이익 비교">
+              <p class="compare-title">기존 매장 vs 복합매장 전환 후 월 영업이익 비교</p>
+              <div class="before-after-grid">
+                <div class="ba-card">
+                  <span class="ba-label">전환 전 (기존 상품만)</span>
+                  <strong id="ba-before-val" class="ba-val tabular">−1,000,000원</strong>
+                  <span id="ba-before-sub" class="ba-sub tabular"></span>
+                </div>
+                <span class="ba-arrow" aria-hidden="true">→</span>
+                <div class="ba-card">
+                  <span class="ba-label">전환 후 (복합매장)</span>
+                  <strong id="ba-after-val" class="ba-val is-pos tabular">10,250,000원</strong>
+                  <span id="ba-after-sub" class="ba-sub tabular"></span>
+                </div>
+              </div>
+
+              <!-- Working Capital Proportion Bar -->
+              <div class="cap-bar-wrap">
+                <div class="cap-bar-head">
+                  <span>필요 매입 운전자금 구성</span>
+                  <span id="cap-summary" class="tabular"></span>
+                </div>
+                <div class="cap-track">
+                  <div id="cap-seg-base" class="cap-seg cap-seg-base" style="width: 0%"></div>
+                  <div id="cap-seg-reserve" class="cap-seg cap-seg-reserve" style="width: 0%"></div>
+                </div>
+                <div id="cap-legend" class="cap-legend tabular"></div>
+              </div>
+            </div>
+
+            <!-- Formula Breakdown -->
+            <div class="calc-list" aria-label="단계별 계산 내역">
+              <div class="calc-row">
+                <div class="calc-left">
+                  <span class="calc-label">1. 월 금 거래규모</span>
+                  <span id="calc-volume-formula" class="calc-formula tabular"></span>
+                </div>
+                <span id="calc-volume-val" class="calc-val tabular"></span>
+              </div>
+
+              <div class="calc-row">
+                <div class="calc-left">
+                  <span class="calc-label">2. 월 금 거래 이익</span>
+                  <span id="calc-gold-profit-formula" class="calc-formula tabular"></span>
+                </div>
+                <span id="calc-gold-profit-val" class="calc-val tabular"></span>
+              </div>
+
+              <div class="calc-row">
+                <div class="calc-left">
+                  <span class="calc-label">3. 기존 상품 매출총이익</span>
+                  <span class="calc-formula">기존 귀금속·주얼리 판매 총이익</span>
+                </div>
+                <span id="calc-existing-val" class="calc-val tabular"></span>
+              </div>
+
+              <div class="calc-row">
+                <div class="calc-left">
+                  <span class="calc-label">4. 월 운영비 차감</span>
+                  <span class="calc-formula">임차료·인건비·관리비 등 월 고정비</span>
+                </div>
+                <span id="calc-opex-val" class="calc-val tabular"></span>
+              </div>
+
+              <div class="calc-row is-highlight">
+                <div class="calc-left">
+                  <span class="calc-label">5. 전환 후 월 영업이익</span>
+                  <span id="calc-op-profit-formula" class="calc-formula"></span>
+                </div>
+                <span id="calc-op-profit-val" class="calc-val tabular"></span>
+              </div>
+
+              <div class="calc-row is-highlight">
+                <div class="calc-left">
+                  <span class="calc-label">6. 필요 매입 운전자금</span>
+                  <span id="calc-working-cap-formula" class="calc-formula tabular"></span>
+                </div>
+                <span id="calc-working-cap-val" class="calc-val tabular"></span>
+              </div>
+            </div>
+
+            <!-- Required Textbook Assumption Notice -->
+            <div class="assumption-box" role="note">
+              <strong>교재 가정 안내:</strong> 본 계산은 <strong>매입액과 매각액이 유사하다</strong>는 교재 가정을 전제로 합니다. 실제 복합매장 전환 시에는 시세 급변 손실, 매입 집중일 자금 피크, 전환에 따른 추가 인건비·보안·보험비·세금 등을 별도로 검토하세요.
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Efficiency Strip -->
+      <section class="metrics-strip" aria-label="전환 수익성 및 자금 효율 지표">
+        <div class="metric-mini">
+          <span class="metric-mini-label">연간 환산 영업이익</span>
+          <strong id="metric-annual-profit" class="metric-mini-val tabular">—</strong>
+          <span id="metric-annual-profit-sub" class="metric-mini-sub tabular">—</span>
+        </div>
+        <div class="metric-mini">
+          <span class="metric-mini-label">손익분기 일 매입액</span>
+          <strong id="metric-be-daily" class="metric-mini-val tabular">—</strong>
+          <span id="metric-be-daily-sub" class="metric-mini-sub">—</span>
+        </div>
+        <div class="metric-mini">
+          <span class="metric-mini-label">운전자금 월 수익률</span>
+          <strong id="metric-cap-return" class="metric-mini-val tabular">—</strong>
+          <span id="metric-cap-return-sub" class="metric-mini-sub">—</span>
+        </div>
+        <div class="metric-mini">
+          <span class="metric-mini-label">운전자금 단순 회수기간</span>
+          <strong id="metric-cap-payback" class="metric-mini-val tabular">—</strong>
+          <span id="metric-cap-payback-sub" class="metric-mini-sub">—</span>
+        </div>
+      </section>
+
+      <!-- Lower Analytics: Sensitivity Matrix + Recovery Days Capital Table -->
+      <section class="analytics-grid" aria-label="매입액·이익률 민감도 및 회수기간별 운전자금">
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 class="card-title">일 매입액 × 금 거래 이익률 월 영업이익 민감도</h2>
+              <p class="card-subtitle">거래규모나 마진율이 변동할 때 월 영업이익과 적자 전환 구간을 확인합니다.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead id="matrix-head"></thead>
+                <tbody id="matrix-body"></tbody>
+              </table>
+            </div>
+            <p id="matrix-caption" class="table-caption"></p>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 class="card-title">회수기간별 필요 매입 운전자금</h2>
+              <p class="card-subtitle">행을 클릭하면 해당 회수기간을 상단 계산기에 즉시 적용합니다.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="table-scroll">
+              <table class="data-table days-table">
+                <thead>
+                  <tr>
+                    <th>회수기간</th>
+                    <th>기본 매입자금</th>
+                    <th>예비자금</th>
+                    <th>필요 운전자금</th>
+                  </tr>
+                </thead>
+                <tbody id="days-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Saved Conversion Scenarios -->
+      <section aria-label="복합매장 전환 시나리오 비교함">
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 class="card-title">전환 시나리오 비교함</h2>
+              <p id="case-count-label" class="card-subtitle">저장된 전환안 없음</p>
+            </div>
+            <div class="header-actions">
+              <button type="button" id="btn-copy-cases" class="btn btn-subtle" disabled>목록 복사</button>
+              <button type="button" id="btn-clear-cases" class="btn btn-danger-ghost" disabled>전체 삭제</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="case-empty" class="empty-box">
+              저장된 전환안이 없습니다. 상단에서 조건을 조정한 뒤 <strong>비교함에 저장</strong>을 누르면 보수적·표준·확장 전환안의 영업이익과 필요 운전자금을 나란히 비교할 수 있습니다.
+            </div>
+            <div id="case-table-wrap" class="table-scroll is-hidden">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>시나리오 메모</th>
+                    <th>일 매입 · 이익률</th>
+                    <th>월 금 이익</th>
+                    <th>월 영업이익</th>
+                    <th>필요 운전자금</th>
+                    <th>관리</th>
+                  </tr>
+                </thead>
+                <tbody id="case-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <footer class="page-footer">
+        <span>
+          ※ 본 계산기는 교재 47-5(274쪽)의 금거래소 복합매장 전환 수익성 공식을 따르며, 매입액과 매각액이 유사하다는 단순 가정을 전제로 합니다.
+        </span>
+        <span>
+          ※ 실제 전환 의사결정 시에는 매입·정산 시차 변동, 시세 변동 위험, 초기 설비·보안 투자비 및 추가 운영비를 함께 검토하세요.
+        </span>
+      </footer>
+    </main>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>

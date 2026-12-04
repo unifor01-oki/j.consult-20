@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>운송·보관 손실과 보상한도 계산기 | 교재 44-4 위험 시뮬레이션</title>
+    <meta
+      name="description"
+      content="귀금속 운송·보관 사고 손해액, 보상한도, 자기부담금을 입력해 예상 보상액과 미보상 손해액, 보상한도별·분할 운송별 위험 노출액을 계산합니다."
+    />
+    <meta property="og:title" content="운송·보관 손실과 보상한도 계산기" />
+    <meta
+      property="og:description"
+      content="사고 손해액 대비 예상 보상액과 미보상 손해액을 실시간 시뮬레이션합니다."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-group">
+          <span class="brand-meta">P15 · 44-4. 귀금속 보관·운송 위험 시뮬레이션 · 255쪽</span>
+          <h1 class="brand-title">운송·보관 손실과 보상한도 계산기</h1>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="btn-copy-top" class="btn btn-subtle">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+              <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+            </svg>
+            <span class="btn-label-hide-sm">결과 복사</span>
+          </button>
+          <button type="button" id="btn-reset-top" class="btn btn-subtle">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            <span class="btn-label-hide-sm">초기화</span>
+          </button>
+          <button type="button" id="btn-theme" class="btn btn-icon" aria-label="테마 전환"></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Primary 2-Column Workspace -->
+      <section class="workspace-grid" aria-label="사고 손해액 및 보상한도 입력과 결과">
+        <!-- Left Column: Inputs -->
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 class="card-title">사고 손해액 · 보상 조건 입력</h2>
+              <p class="card-subtitle">금액을 수정하면 예상 보상액과 미보상 손해액이 즉시 계산됩니다.</p>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <div id="global-error" class="error-banner is-hidden" role="alert"></div>
+
+            <div class="field-stack">
+              <div class="field">
+                <div class="field-header">
+                  <label for="input-loss" class="field-label">사고 손해액 (운송·보관 가액)</label>
+                  <span id="hint-loss-man" class="field-hint tabular">3,000만원</span>
+                </div>
+                <div class="input-wrap">
+                  <input
+                    id="input-loss"
+                    type="number"
+                    inputmode="numeric"
+                    min="0"
+                    step="1000000"
+                    class="input-control"
+                    value="30000000"
+                  />
+                  <span class="input-unit">원</span>
+                </div>
+                <div class="preset-row" aria-label="손해액 빠른 선택">
+                  <button type="button" class="preset-btn" data-loss-preset="5000000">500만원</button>
+                  <button type="button" class="preset-btn" data-loss-preset="10000000">1,000만원</button>
+                  <button type="button" class="preset-btn" data-loss-preset="30000000">3,000만원 (기본)</button>
+                  <button type="button" class="preset-btn" data-loss-preset="50000000">5,000만원</button>
+                  <button type="button" class="preset-btn" data-loss-preset="100000000">1억원</button>
+                </div>
+                <span id="err-loss" class="field-error"></span>
+              </div>
+
+              <div class="field">
+                <div class="field-header">
+                  <label for="input-limit" class="field-label">보상한도 (택배·보험 최대 보상액)</label>
+                  <span id="hint-limit-man" class="field-hint tabular">500만원</span>
+                </div>
+                <div class="input-wrap">
+                  <input
+                    id="input-limit"
+                    type="number"
+                    inputmode="numeric"
+                    min="0"
+                    step="500000"
+                    class="input-control"
+                    value="5000000"
+                  />
+                  <span class="input-unit">원</span>
+                </div>
+                <div class="preset-row" aria-label="보상한도 빠른 선택">
+                  <button type="button" class="preset-btn" data-limit-preset="500000">50만원</button>
+                  <button type="button" class="preset-btn" data-limit-preset="3000000">300만원</button>
+                  <button type="button" class="preset-btn" data-limit-preset="5000000">500만원 (기본)</button>
+                  <button type="button" class="preset-btn" data-limit-preset="10000000">1,000만원</button>
+                  <button type="button" class="preset-btn" data-limit-preset="30000000">3,000만원</button>
+                </div>
+                <span id="err-limit" class="field-error"></span>
+              </div>
+
+              <div class="field">
+                <div class="field-header">
+                  <label for="input-deductible" class="field-label">자기부담금 (면책금액)</label>
+                  <span id="hint-deductible-man" class="field-hint tabular">0원</span>
+                </div>
+                <div class="input-wrap">
+                  <input
+                    id="input-deductible"
+                    type="number"
+                    inputmode="numeric"
+                    min="0"
+                    step="100000"
+                    class="input-control"
+                    value="0"
+                  />
+                  <span class="input-unit">원</span>
+                </div>
+                <div class="preset-row" aria-label="자기부담금 빠른 선택">
+                  <button type="button" class="preset-btn" data-deductible-preset="0">0원 (기본)</button>
+                  <button type="button" class="preset-btn" data-deductible-preset="500000">50만원</button>
+                  <button type="button" class="preset-btn" data-deductible-preset="1000000">100만원</button>
+                  <button type="button" class="preset-btn" data-deductible-preset="3000000">300만원</button>
+                </div>
+                <span id="err-deductible" class="field-error"></span>
+              </div>
+
+              <div class="field">
+                <div class="field-header">
+                  <label for="input-case-memo" class="field-label">운송·보관 조건 메모 (선택)</label>
+                  <span class="field-hint">비교함 저장용</span>
+                </div>
+                <div class="input-wrap">
+                  <input
+                    id="input-case-memo"
+                    type="text"
+                    maxlength="40"
+                    placeholder="예: 귀중품 특송 1건 발송 기준"
+                    class="input-control input-text"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" id="btn-save-case" class="btn btn-primary btn-grow">
+                비교함에 저장
+              </button>
+              <button type="button" id="btn-copy" class="btn">결과 복사</button>
+              <button type="button" id="btn-reset" class="btn btn-subtle">기본값 초기화</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Right Column: Output -->
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 class="card-title">예상 보상액 · 미보상 손해액 결과</h2>
+              <p class="card-subtitle">미보상 손해액이 발생하면 붉은색, 0원이면 초록색으로 표시합니다.</p>
+            </div>
+          </div>
+
+          <div class="result-body">
+            <!-- Primary 2 Result Tiles -->
+            <div class="hero-grid">
+              <div class="hero-tile">
+                <span class="hero-label">예상 보상액</span>
+                <strong id="hero-covered" class="hero-val tabular">5,000,000원</strong>
+                <span id="hero-covered-sub" class="hero-sub tabular">500만원 · 손해액의 16.7% 보상</span>
+              </div>
+
+              <div id="hero-uncovered-tile" class="hero-tile is-risk">
+                <span class="hero-label">미보상 손해액</span>
+                <strong id="hero-uncovered" class="hero-val tabular">25,000,000원</strong>
+                <span id="hero-uncovered-sub" class="hero-sub tabular">2,500만원 · 직접 부담 손실 (83.3%)</span>
+              </div>
+            </div>
+
+            <!-- Coverage Proportion Bar -->
+            <div class="comp-box" aria-label="손해액 대비 보상 및 미보상 비중">
+              <div class="comp-head">
+                <span>손해액 대비 보상 · 미보상 구조</span>
+                <span id="comp-summary" class="tabular"></span>
+              </div>
+              <div class="comp-track">
+                <div id="comp-seg-covered" class="comp-seg comp-seg-covered" style="width: 0%"></div>
+                <div id="comp-seg-deductible" class="comp-seg comp-seg-deductible" style="width: 0%"></div>
+                <div id="comp-seg-uncovered" class="comp-seg comp-seg-uncovered" style="width: 0%"></div>
+              </div>
+              <div id="comp-legend" class="comp-legend tabular"></div>
+            </div>
+
+            <!-- Step-by-Step Calculation Breakdown -->
+            <div class="calc-list" aria-label="교육용 제안식 계산 단계">
+              <div class="calc-row">
+                <div class="calc-left">
+                  <span class="calc-label">1. 사고 손해액</span>
+                  <span class="calc-formula">분실·도난·파손 시 총 물품 가액</span>
+                </div>
+                <span id="calc-loss-val" class="calc-val tabular"></span>
+              </div>
+
+              <div class="calc-row">
+                <div class="calc-left">
+                  <span class="calc-label">2. 자기부담금 공제 후 손해액</span>
+                  <span id="calc-after-ded-formula" class="calc-formula tabular"></span>
+                </div>
+                <span id="calc-after-ded-val" class="calc-val tabular"></span>
+              </div>
+
+              <div class="calc-row is-highlight">
+                <div class="calc-left">
+                  <span class="calc-label">3. 예상 보상액</span>
+                  <span id="calc-covered-formula" class="calc-formula tabular"></span>
+                </div>
+                <span id="calc-covered-val" class="calc-val tabular"></span>
+              </div>
+
+              <div class="calc-row is-highlight">
+                <div class="calc-left">
+                  <span class="calc-label">4. 미보상 손해액 (직접 손실)</span>
+                  <span id="calc-uncovered-formula" class="calc-formula tabular"></span>
+                </div>
+                <span id="calc-uncovered-val" class="calc-val tabular"></span>
+              </div>
+            </div>
+
+            <!-- Policy Order Note -->
+            <div id="policy-box" class="policy-box" role="note"></div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Lower Analytics: Coverage Limit Benchmark & Split Shipment Simulator -->
+      <section class="analytics-grid" aria-label="보상한도별 비교 및 분할 운송 시뮬레이션">
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 class="card-title">보상한도별 예상 보상·미보상 비교</h2>
+              <p class="card-subtitle">행을 클릭하면 해당 보상한도를 상단 계산기에 즉시 적용합니다.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="table-scroll">
+              <table class="data-table limit-table">
+                <thead>
+                  <tr>
+                    <th>구분</th>
+                    <th>보상한도</th>
+                    <th>예상 보상액</th>
+                    <th>미보상 손해액</th>
+                  </tr>
+                </thead>
+                <tbody id="limit-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 class="card-title">분할 운송 시 1건 사고 미보상 노출액</h2>
+              <p class="card-subtitle">물량을 나누어 발송할 때 단일 사고당 미보상 손실이 얼마나 줄어드는지 확인합니다.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>운송 방식</th>
+                    <th>1회 물품가액</th>
+                    <th>예상 보상액</th>
+                    <th>미보상 손해액</th>
+                  </tr>
+                </thead>
+                <tbody id="split-table-body"></tbody>
+              </table>
+            </div>
+            <p id="split-caption" class="table-caption"></p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Saved Scenarios Comparison Ledger -->
+      <section aria-label="운송·보관 시나리오 비교함">
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 class="card-title">운송·보관 위험 조건 비교함</h2>
+              <p id="case-count-label" class="card-subtitle">저장된 조건 없음</p>
+            </div>
+            <div class="header-actions">
+              <button type="button" id="btn-copy-cases" class="btn btn-subtle" disabled>목록 복사</button>
+              <button type="button" id="btn-clear-cases" class="btn btn-danger-ghost" disabled>전체 삭제</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="case-empty" class="empty-box">
+              저장된 조건이 없습니다. 상단에서 조건을 입력한 뒤 <strong>비교함에 저장</strong>을 누르면 택배·보안운송·금고보험 조건을 나란히 비교할 수 있습니다.
+            </div>
+            <div id="case-table-wrap" class="table-scroll is-hidden">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>조건 메모</th>
+                    <th>손해액</th>
+                    <th>보상한도</th>
+                    <th>자기부담금</th>
+                    <th>예상 보상액</th>
+                    <th>미보상액</th>
+                    <th>관리</th>
+                  </tr>
+                </thead>
+                <tbody id="case-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <footer class="page-footer">
+        <span>
+          ※ 본 계산기는 교재 44-4 교육용 제안식 [보상액 = min(한도, max(손해액 − 자기부담금, 0)), 미보상 = 손해액 − 보상액]을 적용한 위험 시뮬레이터입니다.
+        </span>
+        <span>
+          ※ 실제 운송·귀금속 보험 계약에서는 귀금속 면책 조항, 사전 가액 신고 의무, 공제 및 보상한도 적용 순서가 약관마다 다르므로 반드시 실제 약관과 대조해 확인하세요.
+        </span>
+      </footer>
+    </main>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>

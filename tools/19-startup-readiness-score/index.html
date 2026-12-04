@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>창업자 준비도 간이 진단표 | 51-4. 창업자 적합성 진단</title>
+  <meta
+    name="description"
+    content="귀금속업 경험, 자기자본 여력, 감정 및 상품지식, 상권 이해도, 운영 및 위험관리 5개 영역을 1~5점으로 진단하고 총점, 판정, 우선 보완영역 및 금거래소 별도 점검 결과를 확인합니다."
+  />
+  <meta property="og:title" content="창업자 준비도 간이 진단표" />
+  <meta
+    property="og:description"
+    content="예비 창업자의 5개 핵심 역량을 점수로 진단하고 우선 보완영역과 금거래소 별도 핵심 요건(감정·자금)을 독립 점검합니다."
+  />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- 3-Zone Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="topbar-brand">창업자 준비도 간이 진단표</a>
+      <nav class="topbar-nav" aria-label="페이지 섹션 이동">
+        <a href="#section-assess" class="topbar-link">영역 평가</a>
+        <a href="#section-result" class="topbar-link">진단 결과</a>
+        <a href="#section-goldcheck" class="topbar-link">금거래소 별도점검</a>
+        <a href="#section-history" class="topbar-link">진단 이력</a>
+      </nav>
+      <button
+        type="button"
+        id="themeToggle"
+        class="theme-btn"
+        aria-label="화면 테마 전환"
+      >
+        화면: 자동
+      </button>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- Page Header + Preset Selector -->
+    <section class="page-header" aria-labelledby="pageTitle">
+      <div class="page-header-main">
+        <div class="meta-line">
+          <span>P19</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span>점수형 평가</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span>51-4. 창업자 적합성 진단 (295쪽)</span>
+        </div>
+        <h1 id="pageTitle" class="page-title">창업자 준비도 간이 진단표</h1>
+        <p class="page-desc">
+          귀금속점·금거래소 창업 전 5개 핵심 영역을 1~5점으로 자가 진단하여 총점·판정·우선 보완영역을 확인하고, 금거래소 핵심 요건(감정·자금)을 총점과 별도로 점검합니다.
+        </p>
+      </div>
+
+      <div class="preset-bar" role="group" aria-label="예시 진단 프로필 불러오기">
+        <button type="button" class="preset-btn is-active" data-preset="textbook">교재 기본값 (52점)</button>
+        <button type="button" class="preset-btn" data-preset="novice">이종업종 입문 (44점)</button>
+        <button type="button" class="preset-btn" data-preset="balanced">보완 추진형 (72점)</button>
+        <button type="button" class="preset-btn" data-preset="ready">준비 양호형 (88점)</button>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Workspace -->
+    <section class="workspace-grid" aria-label="5개 영역 평가 및 종합 진단 결과">
+      <!-- Left: 5-Domain Assessment Inputs -->
+      <div id="section-assess" class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">5개 영역 자가 진단</h2>
+          <span class="panel-sub">각 1~5점 · 동일 배점</span>
+        </div>
+
+        <div id="criteriaList" class="criteria-list"></div>
+
+        <div class="action-row">
+          <button type="button" id="copyBtn" class="btn btn-primary">진단 결과 복사</button>
+          <button type="button" id="saveHistoryBtn" class="btn btn-secondary">진단 이력 저장</button>
+          <button type="button" id="resetBtn" class="btn btn-ghost">초기화</button>
+        </div>
+        <div id="actionFeedback" class="action-feedback" role="status" aria-live="polite"></div>
+      </div>
+
+      <!-- Right: Diagnosis Result Panel -->
+      <div id="section-result" class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">종합 진단 결과</h2>
+          <span id="formulaReadout" class="panel-sub num">13 ÷ 25 × 100 = 52점</span>
+        </div>
+
+        <!-- Main Score & Verdict -->
+        <div id="scoreHero" class="score-hero is-warn">
+          <div class="score-hero-top">
+            <div class="score-number-wrap">
+              <span id="totalScoreVal" class="score-big num">52점</span>
+              <span id="rawScoreText" class="score-max num">/ 100점 (13 / 25점)</span>
+            </div>
+            <div class="verdict-wrap">
+              <div class="verdict-kicker">종합 판정</div>
+              <div id="verdictTitle" class="verdict-title is-warn">준비단계 재설계 필요</div>
+            </div>
+          </div>
+
+          <p id="verdictDesc" class="verdict-desc">
+            기초 준비 요소 중 취약 영역이 확인되어 개업 일정을 서두르기보다 핵심 부족 역량을 먼저 보완하는 준비단계 재설계가 필요합니다.
+          </p>
+
+          <div class="gauge-track-wrap" aria-hidden="true">
+            <div class="gauge-track">
+              <div id="gaugeFill" class="gauge-fill is-warn" style="width: 52%;"></div>
+            </div>
+            <span class="gauge-tick" style="left: 50%;"></span>
+            <span class="gauge-tick" style="left: 65%;"></span>
+            <span class="gauge-tick" style="left: 80%;"></span>
+            <div class="gauge-labels num">
+              <span>20점 (최소)</span>
+              <span>50점</span>
+              <span>65점</span>
+              <span>80점</span>
+              <span>100점</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-Metric Quick Summary -->
+        <div class="summary-strip" aria-label="영역 점수 요약">
+          <div class="summary-cell">
+            <div class="summary-label">영역 평균 점수</div>
+            <div id="avgScoreVal" class="summary-val num">2.6 / 5.0점</div>
+            <div class="summary-sub">5개 영역 동일 가중</div>
+          </div>
+          <div class="summary-cell">
+            <div class="summary-label">우선 보완영역</div>
+            <div id="priorityCountVal" class="summary-val is-danger num">2개 영역</div>
+            <div id="priorityNamesSub" class="summary-sub">귀금속업 경험 · 감정 및 상품지식</div>
+          </div>
+          <div class="summary-cell">
+            <div class="summary-label">금거래소 별도점검</div>
+            <div id="goldGateQuickVal" class="summary-val is-danger">선행 보완 필요</div>
+            <div id="goldGateQuickSub" class="summary-sub">감정·자금 독립 기준</div>
+          </div>
+        </div>
+
+        <!-- Priority Improvement Areas -->
+        <div class="priority-section">
+          <div class="section-subhead">
+            <h3 class="section-subtitle">우선 보완영역</h3>
+            <span id="priorityRuleLabel" class="section-rule-note">제안 기준: 2점 이하 영역</span>
+          </div>
+          <div id="priorityList" class="priority-list"></div>
+        </div>
+
+        <!-- Boundary & Selection Rule Verification Note -->
+        <div class="rule-notice" role="note">
+          <strong>판정 경계·선정 규칙 확인 안내:</strong>
+          현재 화면은 교재 검수 예시(52점·준비단계 재설계 필요·경험/감정 보완)에 맞춘 제안 규칙(80점 이상 양호 / 65~79점 보완 후 추진 / 50~64점 준비단계 재설계 필요 / 50점 미만 창업 보류, 2점 이하 우선 보완)으로 동작하며, 원본 규칙 확정 시 경계점과 선정 조건을 추가 확인해 반영할 수 있습니다.
+        </div>
+      </div>
+    </section>
+
+    <!-- Lower 2-Column Analytics: Radar Chart + Gold Exchange Separate Inspection -->
+    <section id="section-goldcheck" class="analytics-grid" aria-label="역량 균형 차트 및 금거래소 별도 핵심 점검">
+      <!-- Left: Pentagon Radar Chart + Domain Bars -->
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">5대 준비 역량 균형도</h2>
+          <span class="panel-sub">점선: 3점 기본 권장선</span>
+        </div>
+
+        <div class="radar-wrap">
+          <svg
+            id="radarChart"
+            class="radar-svg"
+            viewBox="0 0 400 330"
+            role="img"
+            aria-label="5개 창업 준비 영역의 1~5점 균형을 보여주는 오각형 레이더 차트"
+          ></svg>
+        </div>
+
+        <div id="domainBars" class="domain-bars" aria-label="영역별 점수 막대 요약"></div>
+      </div>
+
+      <!-- Right: Gold Exchange Separate Inspection (Independent of Total Score) -->
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">금거래소 별도 핵심 점검</h2>
+          <span class="panel-sub">총점과 독립 판정</span>
+        </div>
+
+        <div id="goldGateBanner" class="gold-gate-banner is-danger" role="status">
+          <div class="gold-gate-kicker">금거래소·매입 병행 업태 독립 판정</div>
+          <h3 id="goldGateTitle" class="gold-gate-title">총점과 별도로 핵심 요건 선행 보완 필요</h3>
+          <p id="goldGateDesc" class="gold-gate-desc">
+            금거래소는 단일 거래 금액이 크고 현금 매입 비중이 높아, 총점이 높아도 감정 역량이나 자기자본 여력이 부족하면 즉시 손실·자금 경색 위험에 노출됩니다.
+          </p>
+        </div>
+
+        <div id="goldCheckList" class="gold-check-list"></div>
+
+        <p class="gold-footnote">
+          총점(합계 ÷ 25 × 100)이 65점 이상이더라도 금거래소·매입 병행 매장은 감정 및 상품지식과 자기자본 여력(운전자금)을 별도 통과 요건으로 반드시 확인해야 합니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- Saved Assessment History -->
+    <section id="section-history" class="panel history-panel" aria-labelledby="historyTitle">
+      <div class="panel-head">
+        <h2 id="historyTitle" class="panel-title">저장된 진단 이력 비교</h2>
+        <div class="history-actions">
+          <button type="button" id="saveHistoryTopBtn" class="btn btn-secondary btn-sm">현재 진단 저장</button>
+          <button type="button" id="clearHistoryBtn" class="btn btn-ghost btn-sm" hidden>전체 삭제</button>
+        </div>
+      </div>
+
+      <div id="historyEmpty" class="empty-state">
+        <p>저장된 진단 이력이 없습니다. 준비 단계별 자가 진단 결과를 저장해 보완 추이를 비교해 보세요.</p>
+        <button type="button" id="saveFirstHistoryBtn" class="btn btn-secondary btn-sm">첫 진단 기록 저장</button>
+      </div>
+
+      <div id="historyTableWrap" class="table-wrap" hidden>
+        <table class="data-table" aria-label="저장된 창업자 준비도 진단 이력">
+          <thead>
+            <tr>
+              <th scope="col">기록</th>
+              <th scope="col">총점</th>
+              <th scope="col">원점수</th>
+              <th scope="col">종합 판정</th>
+              <th scope="col">우선 보완영역</th>
+              <th scope="col">금거래소 별도점검</th>
+              <th scope="col">관리</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Formula Reference -->
+    <section class="formula-strip" aria-label="계산 공식 안내">
+      <div class="formula-list">
+        <span class="formula-item"><strong>총점(100점 환산)</strong> = 5개 영역 점수 합계 ÷ 25 × 100</span>
+        <span class="formula-item"><strong>우선 보완영역</strong> = 2점 이하 영역 우선 표시</span>
+        <span class="formula-item"><strong>금거래소 별도점검</strong> = 감정·자기자본·위험관리 독립 평가</span>
+      </div>
+      <span>5개 영역 동일 배점 · 자가 진단용 제안식</span>
+    </section>
+
+    <!-- Footer -->
+    <footer class="page-footer">
+      <span>51-4. 창업자 적합성 진단 (295쪽) · 교육 및 예비 창업자 자가 점검용</span>
+      <span>본 간이 진단표는 창업 의사결정을 돕는 참고 도구이며 실제 사업성·법률·자금 검토를 대체하지 않습니다.</span>
+    </footer>
+  </main>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

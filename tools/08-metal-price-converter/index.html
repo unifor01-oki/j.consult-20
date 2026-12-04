@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>국제 금·은 시세 환산 계산기 — P08 금·은 시세 환산 실무</title>
+    <meta
+      name="description"
+      content="금·은 국제 시세(USD/트로이온스), 환율, 추가 프리미엄 가정값을 입력해 1oz, 1g, 1돈(3.75g), 1kg 원화 환산 가격을 즉시 계산합니다."
+    />
+    <meta property="og:title" content="국제 금·은 시세 환산 계산기 — P08 금·은 시세 환산 실무" />
+    <meta
+      property="og:description"
+      content="금·은 국제 시세(USD/트로이온스), 환율, 추가 프리미엄 가정값을 입력해 1oz, 1g, 1돈(3.75g), 1kg 원화 환산 가격을 즉시 계산합니다."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="page">
+      <!-- Strict 3-Zone Top Navigation Bar -->
+      <header class="top-bar">
+        <div class="container top-bar-inner">
+          <a href="#converter" class="brand-title">국제 금·은 시세 환산 계산기</a>
+
+          <nav class="top-nav" aria-label="주요 섹션 이동">
+            <a href="#converter">시세 환산</a>
+            <a href="#premium-table">프리미엄 구간표</a>
+            <a href="#saved-compare">환산 비교함</a>
+          </nav>
+
+          <button type="button" id="theme-toggle-btn" class="btn-theme-toggle">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path>
+              <path d="M12 20v2"></path>
+              <path d="m4.93 4.93 1.41 1.41"></path>
+              <path d="m17.66 17.66 1.41 1.41"></path>
+              <path d="M2 12h2"></path>
+              <path d="M20 12h2"></path>
+              <path d="m6.34 17.66-1.41 1.41"></path>
+              <path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+            <span id="theme-toggle-label">다크 모드</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-wrap">
+        <div class="container">
+          <!-- Quiet Unboxed Textbook Metadata -->
+          <div class="page-meta">
+            <span>P08</span>
+            <span aria-hidden="true">·</span>
+            <span>교재 26-3. 금·은 시세 환산 실무 · 1. 금·은 시세 환산 계산기</span>
+            <span aria-hidden="true">·</span>
+            <span>158쪽</span>
+            <span aria-hidden="true">·</span>
+            <span class="mono">/tools/08-metal-price-converter/</span>
+          </div>
+
+          <!-- Main 2-Column Workspace -->
+          <section id="converter" class="workspace-grid">
+            <!-- LEFT: Primary Converter Card -->
+            <div class="calc-card">
+              <div class="card-header">
+                <h1 class="card-title">국제 금·은 시세 환산 계산기</h1>
+                <span class="assumption-kicker">가정값 입력 · 수동 입력형</span>
+              </div>
+
+              <!-- Gold / Silver Independent Tabs -->
+              <div id="metal-tabs" class="metal-tabs" role="tablist" aria-label="귀금속 선택">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="true"
+                  data-metal="gold"
+                  class="metal-tab-btn is-active"
+                >
+                  <span class="metal-symbol">Au</span>
+                  <span>금 (Gold)</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  data-metal="silver"
+                  class="metal-tab-btn"
+                >
+                  <span class="metal-symbol">Ag</span>
+                  <span>은 (Silver)</span>
+                </button>
+              </div>
+
+              <div class="input-stack">
+                <!-- Input 1: 국제 시세 -->
+                <div class="field-group">
+                  <div class="field-top">
+                    <label id="spot-label" for="spot-input" class="field-label">
+                      국제 금 시세 (USD / 트로이온스)
+                    </label>
+                    <span id="spot-helper" class="field-helper tabular">기본 가정값 4,000 USD/oz</span>
+                  </div>
+                  <div class="number-input-wrap">
+                    <input
+                      id="spot-input"
+                      type="number"
+                      inputmode="decimal"
+                      min="0"
+                      step="10"
+                      value="4000"
+                      class="number-input tabular"
+                      placeholder="예: 4000"
+                    />
+                    <span class="input-unit">USD/oz</span>
+                  </div>
+                  <input
+                    id="spot-slider"
+                    type="range"
+                    min="1500"
+                    max="6000"
+                    step="50"
+                    value="4000"
+                    class="range-slider"
+                    aria-label="국제 시세 슬라이더"
+                  />
+                  <div id="spot-scale" class="slider-scale tabular">
+                    <span>1,500 USD</span>
+                    <span>3,750 USD</span>
+                    <span>6,000 USD</span>
+                  </div>
+                </div>
+
+                <!-- Input 2: 원/달러 환율 -->
+                <div class="field-group">
+                  <div class="field-top">
+                    <label for="fx-input" class="field-label">원/달러 환율 (원 / USD)</label>
+                    <span class="field-helper tabular">가정값 입력</span>
+                  </div>
+                  <div class="number-input-wrap">
+                    <input
+                      id="fx-input"
+                      type="number"
+                      inputmode="decimal"
+                      min="0"
+                      step="10"
+                      value="1400"
+                      class="number-input tabular"
+                      placeholder="예: 1400"
+                    />
+                    <span class="input-unit">원/USD</span>
+                  </div>
+                  <input
+                    id="fx-slider"
+                    type="range"
+                    min="1100"
+                    max="1700"
+                    step="10"
+                    value="1400"
+                    class="range-slider"
+                    aria-label="원/달러 환율 슬라이더"
+                  />
+                  <div class="slider-scale tabular">
+                    <span>1,100원</span>
+                    <span>1,400원</span>
+                    <span>1,700원</span>
+                  </div>
+                </div>
+
+                <!-- Input 3: 추가 프리미엄 -->
+                <div class="field-group">
+                  <div class="field-top">
+                    <label for="premium-input" class="field-label">추가 프리미엄</label>
+                    <div id="premium-box" class="inline-number-box">
+                      <input
+                        id="premium-input"
+                        type="number"
+                        inputmode="decimal"
+                        step="0.5"
+                        value="0"
+                        class="inline-number-input tabular"
+                        aria-label="추가 프리미엄 퍼센트 입력"
+                      />
+                      <span class="inline-unit">%</span>
+                    </div>
+                  </div>
+                  <input
+                    id="premium-slider"
+                    type="range"
+                    min="0"
+                    max="15"
+                    step="0.5"
+                    value="0"
+                    class="range-slider"
+                    aria-label="추가 프리미엄 슬라이더"
+                  />
+                  <div class="slider-scale tabular">
+                    <span>0%</span>
+                    <span>7.5%</span>
+                    <span>15%</span>
+                  </div>
+                </div>
+              </div>
+
+              <hr class="card-divider" />
+
+              <!-- 4-Unit Conversion Output Cards -->
+              <div class="unit-results-grid" aria-live="polite">
+                <div class="unit-kpi">
+                  <span class="unit-kpi-label">1 트로이온스 (1 oz)</span>
+                  <div id="res-oz" class="unit-kpi-val tabular">5,600,000원</div>
+                  <span id="res-oz-sub" class="unit-kpi-sub tabular">31.1034768g 기준 (프리미엄 0%)</span>
+                </div>
+
+                <div class="unit-kpi">
+                  <span class="unit-kpi-label">1 그램 (1g)</span>
+                  <div id="res-gram" class="unit-kpi-val tabular">180,044원</div>
+                  <span class="unit-kpi-sub tabular">1oz 원화 ÷ 31.1034768</span>
+                </div>
+
+                <div class="unit-kpi is-highlight">
+                  <span class="unit-kpi-label">1 돈 (3.75g)</span>
+                  <div id="res-don" class="unit-kpi-val tabular">675,166원</div>
+                  <span class="unit-kpi-sub tabular">g당 가격(미반올림) × 3.75</span>
+                </div>
+
+                <div class="unit-kpi">
+                  <span class="unit-kpi-label">1 킬로그램 (1kg)</span>
+                  <div id="res-kg" class="unit-kpi-val tabular">180,044,181원</div>
+                  <span class="unit-kpi-sub tabular">g당 가격(미반올림) × 1,000</span>
+                </div>
+              </div>
+
+              <!-- Validation Notice -->
+              <div id="status-notice" class="status-notice" role="alert" hidden>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" x2="12" y1="8" y2="12"></line>
+                  <line x1="12" x2="12.01" y1="16" y2="16"></line>
+                </svg>
+                <span id="status-notice-text"></span>
+              </div>
+
+              <!-- Actions -->
+              <div class="action-bar">
+                <button type="button" id="copy-result-btn" class="btn-primary">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                  </svg>
+                  <span>계산결과 복사</span>
+                </button>
+                <button type="button" id="reset-btn" class="btn-secondary">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                    <path d="M3 3v5h5"></path>
+                  </svg>
+                  <span>현재 금속 초기화</span>
+                </button>
+              </div>
+
+              <p class="card-footnote">
+                직접 입력한 국제 시세·환율·프리미엄 가정값 기준의 이론 환산 결과입니다. 실시간 시세 연동은 별도 범위이며, 중간 환산값은 반올림하지 않고 최종 표시 시점에만 원 단위로 반올림합니다. 실제 거래 시 부가가치세, 공임, 매입·매도 스프레드 등은 별도로 반영해야 합니다.
+              </p>
+            </div>
+
+            <!-- RIGHT: Unrounded Calculation Steps & Weight Reference -->
+            <aside class="side-stack">
+              <div class="side-card">
+                <h2 class="side-title">환산 산출 과정 (중간값 미반올림)</h2>
+                <p class="side-desc">1 트로이온스 = 31.1034768g 고정 상수를 적용합니다.</p>
+
+                <ol class="step-list">
+                  <li class="step-item">
+                    <div class="step-head">
+                      <span>1단계 · 1oz 원화</span>
+                      <span id="step-oz-val" class="step-val tabular">5,600,000원</span>
+                    </div>
+                    <div id="step-oz-formula" class="step-formula mono tabular"></div>
+                  </li>
+                  <li class="step-item">
+                    <div class="step-head">
+                      <span>2단계 · 1g 원화</span>
+                      <span id="step-gram-val" class="step-val tabular">180,044원</span>
+                    </div>
+                    <div id="step-gram-formula" class="step-formula mono tabular"></div>
+                  </li>
+                  <li class="step-item">
+                    <div class="step-head">
+                      <span>3단계 · 1돈 (3.75g)</span>
+                      <span id="step-don-val" class="step-val tabular">675,166원</span>
+                    </div>
+                    <div id="step-don-formula" class="step-formula mono tabular"></div>
+                  </li>
+                  <li class="step-item">
+                    <div class="step-head">
+                      <span>4단계 · 1kg (1,000g)</span>
+                      <span id="step-kg-val" class="step-val tabular">180,044,181원</span>
+                    </div>
+                    <div id="step-kg-formula" class="step-formula mono tabular"></div>
+                  </li>
+                </ol>
+              </div>
+
+              <div class="side-card">
+                <h2 id="weight-ref-title" class="side-title">금 중량별 환산 참고표</h2>
+                <p class="side-desc">실무에서 자주 쓰는 중량 및 함량 기준 이론 금속가치입니다.</p>
+                <ul id="weight-ref-list" class="mini-list"></ul>
+              </div>
+            </aside>
+          </section>
+
+          <!-- SECTION: Premium Sensitivity Table -->
+          <section id="premium-table" class="lower-section">
+            <div class="section-header-row">
+              <div>
+                <h2 class="section-heading">추가 프리미엄 구간별 환산 비교표</h2>
+                <p class="section-sub">
+                  현재 국제 시세와 환율을 유지한 상태에서 국내 수급·수입 프리미엄(0~10%)이 붙을 때의 단위별 환산가입니다.
+                </p>
+              </div>
+            </div>
+            <div class="table-card">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>추가 프리미엄</th>
+                    <th class="text-right">1oz (31.1035g)</th>
+                    <th class="text-right">1g</th>
+                    <th class="text-right">1돈 (3.75g)</th>
+                    <th class="text-right">1kg</th>
+                  </tr>
+                </thead>
+                <tbody id="premium-table-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- SECTION: Saved Conversion Comparison -->
+          <section id="saved-compare" class="lower-section">
+            <div class="section-header-row">
+              <div>
+                <h2 class="section-heading">시세 환산 기록 비교함</h2>
+                <p class="section-sub">
+                  날짜별 또는 환율·프리미엄 가정별 환산 결과를 저장해 비교하고 언제든 다시 불러올 수 있습니다.
+                </p>
+              </div>
+              <div class="save-inline-form">
+                <label for="compare-name-input" class="sr-only">기록명</label>
+                <input
+                  id="compare-name-input"
+                  type="text"
+                  class="compare-name-input"
+                  placeholder="메모 (예: 환율 1,450원 가정)"
+                  maxlength="40"
+                />
+                <button type="button" id="compare-save-btn" class="btn-save-small">
+                  현재 조건 저장
+                </button>
+              </div>
+            </div>
+            <div id="compare-table-wrap" class="table-card"></div>
+          </section>
+        </div>
+      </main>
+
+      <footer class="page-footer">
+        <div class="container footer-inner">
+          <div>P08 국제 금·은 시세 환산 계산기 · 교재 26-3. 금·은 시세 환산 실무 (158쪽)</div>
+          <div class="mono">/tools/08-metal-price-converter/</div>
+        </div>
+      </footer>
+    </div>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>창업 손익 시뮬레이션 | 53-5. 창업 수익성 계산기</title>
+  <meta
+    name="description"
+    content="기준 월매출, 고정비, 총 투입자금, 공헌이익률을 바탕으로 보수(−40%)·기준·낙관(+40%) 3개 시나리오의 월 영업손익, 손익분기점 매출, 단순 투자금 회수기간과 5년 누적 회수 곡선을 분석합니다."
+  />
+  <meta property="og:title" content="창업 손익 시뮬레이션" />
+  <meta
+    property="og:description"
+    content="보수·기준·낙관 시나리오별 창업 영업손익, 손익분기점, 투자금 회수기간 및 매출·이익률 민감도를 시뮬레이션합니다."
+  />
+  <link rel="stylesheet" href="../../style.css" />
+</head>
+<body>
+  <!-- 3-Zone Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="topbar-brand">창업 손익 시뮬레이션</a>
+      <nav class="topbar-nav" aria-label="페이지 섹션 이동">
+        <a href="#section-scenarios" class="topbar-link">시나리오 비교</a>
+        <a href="#section-charts" class="topbar-link">누적 회수·역산</a>
+        <a href="#section-matrix" class="topbar-link">민감도 분석</a>
+        <a href="#section-saved" class="topbar-link">계획 비교함</a>
+      </nav>
+      <button
+        type="button"
+        id="themeToggle"
+        class="theme-btn"
+        aria-label="화면 테마 전환"
+      >
+        화면: 자동
+      </button>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- Page Header + Preset Selector -->
+    <section class="page-header" aria-labelledby="pageTitle">
+      <div class="page-header-main">
+        <div class="meta-line">
+          <span>P20</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span>시나리오 계산기</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span>53-5. 창업 수익성 계산기 (302쪽)</span>
+        </div>
+        <h1 id="pageTitle" class="page-title">창업 손익 시뮬레이션</h1>
+        <p class="page-desc">
+          기준 월매출·월 고정비·총 투입자금·공헌이익률을 입력해 보수(−40%)·기준·낙관(+40%) 시나리오별 영업손익, 손익분기점, 투자금 회수기간과 목표 회수 역산·민감도를 상세 분석합니다.
+        </p>
+      </div>
+
+      <div class="preset-bar" role="group" aria-label="창업 모델 프리셋 선택">
+        <button type="button" class="preset-btn is-active" data-preset="textbook">교재 기본값 (2.5억·3%)</button>
+        <button type="button" class="preset-btn" data-preset="compactGold">소형 금거래소 (1.5억·3.5%)</button>
+        <button type="button" class="preset-btn" data-preset="hybridStore">복합매장형 (1억·12%)</button>
+        <button type="button" class="preset-btn" data-preset="improved">개선안 (3억·3.5%)</button>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Workspace -->
+    <section id="section-scenarios" class="workspace-grid" aria-label="창업 조건 입력 및 3개 시나리오 결과">
+      <!-- Left: Inputs Panel -->
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">창업 기본 조건 입력</h2>
+          <span class="panel-sub">중간값 무반올림 계산</span>
+        </div>
+
+        <div class="field-list">
+          <!-- Base Monthly Sales -->
+          <div class="field">
+            <div class="field-top">
+              <label for="baseSalesInput" class="field-label">기준 월매출</label>
+              <span id="baseSalesReadout" class="field-readout num">2억 5,000만원</span>
+            </div>
+            <div class="input-row">
+              <div class="input-wrap">
+                <input
+                  id="baseSalesInput"
+                  type="text"
+                  inputmode="numeric"
+                  class="num-input"
+                  value="250,000,000"
+                />
+                <span class="input-unit">원</span>
+              </div>
+              <div class="step-btn-group">
+                <button type="button" class="step-btn" data-target="baseSales" data-step="-10000000" aria-label="기준 월매출 1,000만원 감소">−</button>
+                <button type="button" class="step-btn" data-target="baseSales" data-step="10000000" aria-label="기준 월매출 1,000만원 증가">+</button>
+              </div>
+            </div>
+            <input
+              id="baseSalesRange"
+              type="range"
+              class="range-slider"
+              min="30000000"
+              max="600000000"
+              step="10000000"
+              value="250000000"
+              aria-label="기준 월매출 슬라이더"
+            />
+            <div class="range-scale">
+              <span>3,000만원</span>
+              <span>2억 5,000만원</span>
+              <span>6억원</span>
+            </div>
+          </div>
+
+          <!-- Monthly Fixed Cost -->
+          <div class="field">
+            <div class="field-top">
+              <label for="fixedCostInput" class="field-label">월 고정비</label>
+              <span id="fixedCostReadout" class="field-readout num">700만원</span>
+            </div>
+            <div class="input-row">
+              <div class="input-wrap">
+                <input
+                  id="fixedCostInput"
+                  type="text"
+                  inputmode="numeric"
+                  class="num-input"
+                  value="7,000,000"
+                />
+                <span class="input-unit">원</span>
+              </div>
+              <div class="step-btn-group">
+                <button type="button" class="step-btn" data-target="fixedCost" data-step="-500000" aria-label="월 고정비 50만원 감소">−</button>
+                <button type="button" class="step-btn" data-target="fixedCost" data-step="500000" aria-label="월 고정비 50만원 증가">+</button>
+              </div>
+            </div>
+            <input
+              id="fixedCostRange"
+              type="range"
+              class="range-slider"
+              min="1000000"
+              max="25000000"
+              step="500000"
+              value="7000000"
+              aria-label="월 고정비 슬라이더"
+            />
+            <div class="range-scale">
+              <span>100만원</span>
+              <span>1,000만원</span>
+              <span>2,500만원</span>
+            </div>
+            <p class="field-hint">임대료·관리비·인건비·보안/보험료·통신비 등 매출과 무관하게 매월 지출되는 비용</p>
+          </div>
+
+          <!-- Total Investment -->
+          <div class="field">
+            <div class="field-top">
+              <label for="investmentInput" class="field-label">총 투입자금</label>
+              <span id="investmentReadout" class="field-readout num">2억원</span>
+            </div>
+            <div class="input-row">
+              <div class="input-wrap">
+                <input
+                  id="investmentInput"
+                  type="text"
+                  inputmode="numeric"
+                  class="num-input"
+                  value="200,000,000"
+                />
+                <span class="input-unit">원</span>
+              </div>
+              <div class="step-btn-group">
+                <button type="button" class="step-btn" data-target="investment" data-step="-10000000" aria-label="총 투입자금 1,000만원 감소">−</button>
+                <button type="button" class="step-btn" data-target="investment" data-step="10000000" aria-label="총 투입자금 1,000만원 증가">+</button>
+              </div>
+            </div>
+            <input
+              id="investmentRange"
+              type="range"
+              class="range-slider"
+              min="20000000"
+              max="500000000"
+              step="10000000"
+              value="200000000"
+              aria-label="총 투입자금 슬라이더"
+            />
+            <div class="range-scale">
+              <span>2,000만원</span>
+              <span>2억원</span>
+              <span>5억원</span>
+            </div>
+            <p class="field-hint">보증금·권리금·인테리어·금고/보안·초기 재고 및 매입 운전자금 합계</p>
+          </div>
+
+          <!-- Contribution Margin Rate -->
+          <div class="field">
+            <div class="field-top">
+              <label for="marginInput" class="field-label">공헌이익률</label>
+              <span id="marginReadout" class="field-readout num">3.0%</span>
+            </div>
+            <div class="input-row">
+              <div class="input-wrap">
+                <input
+                  id="marginInput"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  class="num-input"
+                  value="3"
+                />
+                <span class="input-unit">%</span>
+              </div>
+              <div class="step-btn-group">
+                <button type="button" class="step-btn" data-target="margin" data-step="-0.5" aria-label="공헌이익률 0.5%p 감소">−</button>
+                <button type="button" class="step-btn" data-target="margin" data-step="0.5" aria-label="공헌이익률 0.5%p 증가">+</button>
+              </div>
+            </div>
+            <input
+              id="marginRange"
+              type="range"
+              class="range-slider"
+              min="0.5"
+              max="30"
+              step="0.5"
+              value="3"
+              aria-label="공헌이익률 슬라이더"
+            />
+            <div class="range-scale">
+              <span>0.5%</span>
+              <span>3% (금거래소)</span>
+              <span>30%</span>
+            </div>
+            <p id="marginWarn" class="field-warning" hidden>
+              공헌이익률이 0% 이하이면 손익분기점 매출을 산정할 수 없습니다.
+            </p>
+          </div>
+
+          <!-- Scenario Spread (±40% Default) -->
+          <div class="field field--divider">
+            <div class="field-top">
+              <label for="spreadRange" class="field-label">시나리오 매출 변동폭</label>
+              <span id="spreadReadout" class="field-readout num">보수 −40% / 낙관 +40%</span>
+            </div>
+            <input
+              id="spreadRange"
+              type="range"
+              class="range-slider"
+              min="10"
+              max="60"
+              step="5"
+              value="40"
+              aria-label="보수 및 낙관 시나리오 매출 변동폭 슬라이더"
+            />
+            <div class="range-scale">
+              <span>±10%</span>
+              <span>±40% (교재 기본)</span>
+              <span>±60%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button type="button" id="copyBtn" class="btn btn-primary">결과 복사</button>
+          <button type="button" id="savePlanBtn" class="btn btn-secondary">비교함 저장</button>
+          <button type="button" id="resetBtn" class="btn btn-ghost">초기화</button>
+        </div>
+        <div id="actionFeedback" class="action-feedback" role="status" aria-live="polite"></div>
+      </div>
+
+      <!-- Right: 3 Scenarios Result Panel -->
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">보수 · 기준 · 낙관 3개 시나리오 손익 분석</h2>
+          <span id="bepHeaderNote" class="panel-sub num">손익분기점 매출: 233,333,333원</span>
+        </div>
+
+        <!-- Explicit Textbook Assumption Box -->
+        <div class="assumption-box" role="note">
+          <strong>단순 현금흐름 가정 및 회수기간 산정 기준:</strong>
+          월 영업이익을 세전 현금흐름으로 단순 가정하여 회수기간(총 투입자금 ÷ 양의 월 영업이익)을 계산합니다.
+          <strong>월 영업손익이 0원 이하이면 회수기간은 ‘산정 불가’</strong>로 표시하며, 세금·차입이자·대표자 인건비·재고 및 운전자금 변동은 별도로 고려해야 합니다.
+        </div>
+
+        <!-- 4 Key Benchmark Metrics -->
+        <div class="kpi-strip" aria-label="기준 시나리오 핵심 지표">
+          <div class="kpi-cell">
+            <div class="kpi-label">공통 손익분기점 매출</div>
+            <div id="kpiBepVal" class="kpi-value num">233,333,333원</div>
+            <div id="kpiBepSub" class="kpi-sub num">약 2억 3,333만원 · 기준의 93.3%</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">기준 월 영업손익</div>
+            <div id="kpiBaseProfitVal" class="kpi-value is-ok num">+500,000원</div>
+            <div id="kpiBaseProfitSub" class="kpi-sub num">연 +6,000,000원 · 흑자</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">기준 투자금 회수기간</div>
+            <div id="kpiBasePaybackVal" class="kpi-value is-warn num">400개월</div>
+            <div id="kpiBasePaybackSub" class="kpi-sub num">33년 4개월 · 연 ROI 3.0%</div>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-label">36개월 회수 필요 월매출</div>
+            <div id="kpiTarget36Val" class="kpi-value num">418,518,519원</div>
+            <div id="kpiTarget36Sub" class="kpi-sub num">기준 대비 +67.4% 필요</div>
+          </div>
+        </div>
+
+        <!-- 3 Scenario Columns -->
+        <div id="scenarioGrid" class="scenario-grid"></div>
+
+        <!-- Plain-Language Structural Insight -->
+        <div id="insightBox" class="insight-box is-warn" role="status"></div>
+      </div>
+    </section>
+
+    <!-- Lower 2-Column Analytics: 60-Month Cumulative Cashflow SVG + Reverse Payback Table -->
+    <section id="section-charts" class="analytics-grid" aria-label="누적 회수 곡선 및 목표 회수기간 역산">
+      <!-- Left: 60-Month Cumulative Cashflow Curve -->
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">5년(60개월) 누적 손익 및 원금 회수 곡선</h2>
+          <span class="panel-sub">영업이익 = 현금흐름 단순 가정</span>
+        </div>
+
+        <div class="chart-legend" aria-hidden="true">
+          <span class="legend-item">
+            <span class="legend-line legend-line--cons"></span>
+            <span id="legendConsLabel">보수 (−40%)</span>
+          </span>
+          <span class="legend-item">
+            <span class="legend-line legend-line--base"></span>
+            <span>기준 (0%)</span>
+          </span>
+          <span class="legend-item">
+            <span class="legend-line legend-line--opt"></span>
+            <span id="legendOptLabel">낙관 (+40%)</span>
+          </span>
+        </div>
+
+        <div class="chart-wrap">
+          <svg
+            id="paybackChart"
+            class="payback-svg"
+            viewBox="0 0 640 315"
+            role="img"
+            aria-label="보수, 기준, 낙관 시나리오별 60개월 누적 손익 및 초기 투자금 회수 추이 그래프"
+          ></svg>
+        </div>
+
+        <p id="chartCaption" class="chart-caption num"></p>
+      </div>
+
+      <!-- Right: Target Payback Reverse Calculator Table -->
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">목표 회수기간별 필요 월매출 역산표</h2>
+          <span class="panel-sub">행 클릭 시 기준 월매출 적용</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table data-table--interactive" aria-label="목표 회수기간별 필요 월 영업이익 및 필요 월매출">
+            <thead>
+              <tr>
+                <th scope="col">목표 회수기간</th>
+                <th scope="col">필요 월 영업이익</th>
+                <th scope="col">필요 월매출</th>
+                <th scope="col">기준 대비</th>
+              </tr>
+            </thead>
+            <tbody id="reverseTableBody"></tbody>
+          </table>
+        </div>
+
+        <p class="table-hint">
+          현재 고정비와 공헌이익률 조건에서 원하는 기간 안에 총 투입자금을 회수하기 위해 필요한 월매출을 역산합니다. 행을 클릭하면 기준 월매출에 즉시 반영됩니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- 5x5 Sensitivity Matrix: Monthly Sales x Contribution Margin -->
+    <section id="section-matrix" class="panel matrix-panel" aria-labelledby="matrixTitle">
+      <div class="panel-head">
+        <div>
+          <h2 id="matrixTitle" class="panel-title">기준 월매출 × 공헌이익률 민감도 매트릭스</h2>
+        </div>
+        <div class="matrix-legend" aria-hidden="true">
+          <span class="matrix-legend-item"><span class="m-swatch m-swatch--danger"></span>적자 (회수 불가)</span>
+          <span class="matrix-legend-item"><span class="m-swatch m-swatch--warn"></span>회수 60개월 초과</span>
+          <span class="matrix-legend-item"><span class="m-swatch m-swatch--accent"></span>회수 37~60개월</span>
+          <span class="matrix-legend-item"><span class="m-swatch m-swatch--ok"></span>회수 36개월 이내</span>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="sensitivityMatrix" class="matrix-table" aria-label="기준 월매출과 공헌이익률 조합별 월 영업손익 및 투자금 회수기간 표"></table>
+      </div>
+
+      <p class="table-hint">
+        각 셀은 위 행의 기준 월매출과 열의 공헌이익률 조합일 때의 <strong>월 영업손익</strong>과 <strong>회수기간</strong>을 보여줍니다. 셀을 클릭하면 해당 조건이 입력창에 즉시 적용됩니다.
+      </p>
+    </section>
+
+    <!-- Saved Startup Plans Ledger -->
+    <section id="section-saved" class="panel saved-panel" aria-labelledby="savedTitle">
+      <div class="panel-head">
+        <h2 id="savedTitle" class="panel-title">저장된 창업 계획 비교함</h2>
+        <div class="saved-actions">
+          <button type="button" id="savePlanTopBtn" class="btn btn-secondary btn-sm">현재 계획 저장</button>
+          <button type="button" id="clearPlansBtn" class="btn btn-ghost btn-sm" hidden>전체 삭제</button>
+        </div>
+      </div>
+
+      <div id="savedEmpty" class="empty-state">
+        <p>아직 저장된 창업 계획이 없습니다. 서로 다른 입지·고정비·이익률 조건을 저장해 수익성과 회수기간을 비교해 보세요.</p>
+        <button type="button" id="saveFirstPlanBtn" class="btn btn-secondary btn-sm">첫 계획 저장</button>
+      </div>
+
+      <div id="savedTableWrap" class="table-wrap" hidden>
+        <table class="data-table" aria-label="저장된 창업 계획 비교표">
+          <thead>
+            <tr>
+              <th scope="col">계획명</th>
+              <th scope="col">기준 월매출</th>
+              <th scope="col">고정비 / 투입금</th>
+              <th scope="col">공헌율</th>
+              <th scope="col">손익분기점</th>
+              <th scope="col">기준 월손익</th>
+              <th scope="col">기준 회수</th>
+              <th scope="col">낙관 회수</th>
+              <th scope="col">관리</th>
+            </tr>
+          </thead>
+          <tbody id="savedTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Formula Reference Strip -->
+    <section class="formula-strip" aria-label="계산 공식 안내">
+      <div class="formula-list">
+        <span class="formula-item"><strong>시나리오 월매출</strong> = 기준 월매출 × (0.6 / 1.0 / 1.4)</span>
+        <span class="formula-item"><strong>월 공헌이익</strong> = 시나리오 월매출 × 공헌이익률</span>
+        <span class="formula-item"><strong>월 영업손익</strong> = 월 공헌이익 − 월 고정비</span>
+        <span class="formula-item"><strong>손익분기점</strong> = 월 고정비 ÷ 공헌이익률</span>
+        <span class="formula-item"><strong>회수기간</strong> = 총 투입자금 ÷ 양의 월 영업이익</span>
+      </div>
+      <span>표시 시 원 단위 반올림 · 영업이익 = 현금흐름 단순 가정</span>
+    </section>
+
+    <!-- Footer -->
+    <footer class="page-footer">
+      <span>53-5. 창업 수익성 계산기 (302쪽) · 귀금속점·금거래소 창업 손익 시뮬레이션</span>
+      <span>실제 창업 시 부가가치세·소득세, 차입이자, 금 시세 변동, 추가 운전자금을 별도 반영해 검토하세요.</span>
+    </footer>
+  </main>
+
+  <script src="../../app.js" defer></script>
+</body>
+</html>

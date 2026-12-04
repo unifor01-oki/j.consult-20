@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>상품 포트폴리오 수익성 계산기 — P07 상품 포트폴리오 시뮬레이션</title>
+    <meta
+      name="description"
+      content="총 재고와 순금·18K·14K·실버·기타 배분율·이익률·회전율을 입력해 품목별 연 매출, 연 매출총이익, GMROI를 한 번에 시뮬레이션합니다."
+    />
+    <meta property="og:title" content="상품 포트폴리오 수익성 계산기 — P07 상품 포트폴리오 시뮬레이션" />
+    <meta
+      property="og:description"
+      content="총 재고와 순금·18K·14K·실버·기타 배분율·이익률·회전율을 입력해 품목별 연 매출, 연 매출총이익, GMROI를 한 번에 시뮬레이션합니다."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="page">
+      <!-- Strict 3-Zone Top Navigation Bar -->
+      <header class="top-bar">
+        <div class="container top-bar-inner">
+          <a href="#portfolio-input" class="brand-title">상품 포트폴리오 수익성 계산기</a>
+
+          <nav class="top-nav" aria-label="주요 섹션 이동">
+            <a href="#portfolio-input">포트폴리오 입력</a>
+            <a href="#breakdown-section">품목별 산출표</a>
+            <a href="#compare-section">전략 비교함</a>
+          </nav>
+
+          <button type="button" id="theme-toggle-btn" class="btn-theme-toggle">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path>
+              <path d="M12 20v2"></path>
+              <path d="m4.93 4.93 1.41 1.41"></path>
+              <path d="m17.66 17.66 1.41 1.41"></path>
+              <path d="M2 12h2"></path>
+              <path d="M20 12h2"></path>
+              <path d="m6.34 17.66-1.41 1.41"></path>
+              <path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+            <span id="theme-toggle-label">다크 모드</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-wrap">
+        <div class="container">
+          <!-- Quiet Unboxed Metadata -->
+          <div class="page-meta">
+            <span>P07</span>
+            <span aria-hidden="true">·</span>
+            <span>교재 25-3. 상품 포트폴리오 수익성 시뮬레이션</span>
+            <span aria-hidden="true">·</span>
+            <span>146–149쪽</span>
+            <span aria-hidden="true">·</span>
+            <span class="mono">/tools/07-product-portfolio/</span>
+          </div>
+
+          <div class="hero-row">
+            <div>
+              <h1 class="hero-title">상품 포트폴리오 수익성 계산기</h1>
+              <p class="hero-sub">
+                순금 · 18K · 14K · 실버·기타 4개 품목의 재고 배분율, 이익률, 연 회전율에 따른 연 매출과 매출총이익을 한 화면에서 시뮬레이션합니다.
+              </p>
+            </div>
+          </div>
+
+          <!-- Quick Strategy Presets -->
+          <div id="preset-bar" class="preset-bar"></div>
+
+          <!-- 4-Column Full-Width KPI Strip -->
+          <section class="kpi-strip" aria-live="polite" aria-label="포트폴리오 종합 수익성 요약">
+            <div class="kpi-card">
+              <div class="kpi-card-label">합계 연 매출</div>
+              <div id="kpi-sales-val" class="kpi-card-val is-accent tabular">27,891만원</div>
+              <div id="kpi-sales-sub" class="kpi-card-sub tabular"></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-card-label">합계 연 매출총이익</div>
+              <div id="kpi-profit-val" class="kpi-card-val is-ok tabular">4,891만원</div>
+              <div id="kpi-profit-sub" class="kpi-card-sub tabular"></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-card-label">평균 매출총이익률</div>
+              <div id="kpi-margin-val" class="kpi-card-val tabular">17.54%</div>
+              <div id="kpi-margin-sub" class="kpi-card-sub tabular"></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-card-label">재고수익률 (GMROI)</div>
+              <div id="kpi-gmroi-val" class="kpi-card-val tabular">97.8%</div>
+              <div id="kpi-gmroi-sub" class="kpi-card-sub tabular"></div>
+            </div>
+          </section>
+
+          <!-- Main 2-Column Workspace -->
+          <section id="portfolio-input" class="workspace-grid">
+            <!-- LEFT: Total Inventory & 4-Category Parameter Deck -->
+            <div class="surface-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">총 재고 및 품목별 조건 입력</h2>
+                  <p class="card-sub">배분율 합계는 100%, 이익률은 100% 미만으로 입력합니다.</p>
+                </div>
+              </div>
+
+              <!-- Total Inventory -->
+              <div class="total-inv-box">
+                <div class="field-top">
+                  <label for="total-inv-input" class="field-label">총 재고 금액 (만원)</label>
+                  <span id="total-inv-helper" class="field-helper tabular">5,000만원</span>
+                </div>
+                <div class="number-input-wrap">
+                  <input
+                    id="total-inv-input"
+                    type="number"
+                    inputmode="decimal"
+                    min="0"
+                    step="500"
+                    value="5000"
+                    class="number-input tabular"
+                    placeholder="예: 5000"
+                  />
+                  <span class="input-unit">만원</span>
+                </div>
+                <input
+                  id="total-inv-slider"
+                  type="range"
+                  min="1000"
+                  max="20000"
+                  step="500"
+                  value="5000"
+                  class="range-slider"
+                  aria-label="총 재고 금액 슬라이더"
+                />
+                <div class="slider-scale tabular">
+                  <span>1,000만원</span>
+                  <span>10,000만원</span>
+                  <span>20,000만원</span>
+                </div>
+              </div>
+
+              <!-- Allocation Sum Check Bar -->
+              <div id="alloc-bar" class="alloc-bar" data-state="ok" role="status" aria-live="polite">
+                <span class="alloc-bar-left">
+                  <span id="alloc-status-text" class="tabular">배분 합계: 100% (적정)</span>
+                </span>
+                <button type="button" id="normalize-alloc-btn" class="btn-normalize" hidden>
+                  100% 자동 맞춤
+                </button>
+              </div>
+
+              <!-- Desktop Column Headers for 4 Categories -->
+              <div class="cat-header-grid" aria-hidden="true">
+                <span>품목 (배분 재고)</span>
+                <span style="text-align:right">배분율 (%)</span>
+                <span style="text-align:right">이익률 (%)</span>
+                <span style="text-align:right">연 회전율 (회)</span>
+              </div>
+
+              <!-- 4 Category Rows -->
+              <div id="cat-rows" class="cat-rows"></div>
+
+              <!-- Error / Limit Notice -->
+              <div id="status-notice" class="status-notice" role="alert" hidden>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:2px">
+                  <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+                  <path d="M12 9v4"></path>
+                  <path d="M12 17h.01"></path>
+                </svg>
+                <div>
+                  <span id="status-notice-title" class="status-notice-title"></span>
+                  <span id="status-notice-body" class="status-notice-body"></span>
+                </div>
+              </div>
+
+              <!-- Copy & Reset Actions -->
+              <div class="action-bar">
+                <button type="button" id="copy-result-btn" class="btn-primary">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                  </svg>
+                  <span>계산결과 복사</span>
+                </button>
+                <button type="button" id="reset-btn" class="btn-secondary">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                    <path d="M3 3v5h5"></path>
+                  </svg>
+                  <span>초기화</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- RIGHT: Visual Structure Comparison (Inventory vs Sales vs Profit) -->
+            <aside class="surface-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">재고 · 매출 · 이익 비중 비교</h2>
+                  <p class="card-sub">재고 비중과 실제 이익 기여도의 차이를 한눈에 비교합니다.</p>
+                </div>
+              </div>
+
+              <div id="viz-container" class="viz-stack"></div>
+              <div id="insight-box" class="insight-box"></div>
+
+              <ul class="formula-list">
+                <li class="mono">· 상품별 재고 = 총재고 × 배분율</li>
+                <li class="mono">· 연 매출원가 = 상품별 재고 × 회전율</li>
+                <li class="mono">· 연 매출 = 연 매출원가 ÷ (1 − 이익률)</li>
+                <li class="mono">· 연 매출총이익 = 연 매출 − 연 매출원가</li>
+              </ul>
+            </aside>
+          </section>
+
+          <!-- SECTION: Detailed Per-Category Breakdown Table -->
+          <section id="breakdown-section" class="lower-section">
+            <div class="section-header-row">
+              <div>
+                <h2 class="section-heading">품목별 수익성 산출 내역</h2>
+                <p class="section-sub">
+                  4개 품목의 배분 재고, 연 매출원가, 연 매출, 연 매출총이익 및 재고수익률(GMROI)을 종합합니다.
+                </p>
+              </div>
+            </div>
+
+            <div class="table-card">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>품목</th>
+                    <th class="text-right">배분율</th>
+                    <th class="text-right">배분 재고</th>
+                    <th class="text-right">회전율</th>
+                    <th class="text-right">연 매출원가</th>
+                    <th class="text-right">이익률</th>
+                    <th class="text-right">연 매출</th>
+                    <th class="text-right">연 매출총이익 (기여도)</th>
+                    <th class="text-right">GMROI</th>
+                  </tr>
+                </thead>
+                <tbody id="breakdown-body"></tbody>
+                <tfoot id="breakdown-foot"></tfoot>
+              </table>
+              <div class="table-footnote">
+                품목별 금액은 반올림 표기이며, 합계 연 매출과 매출총이익은 정밀 합산 후 반올림한 값입니다. (단순 포트폴리오 가정이며 판관비·세금·시세변동은 별도입니다.)
+              </div>
+            </div>
+          </section>
+
+          <!-- SECTION: Saved Portfolio Strategy Comparison -->
+          <section id="compare-section" class="lower-section">
+            <div class="section-header-row">
+              <div>
+                <h2 class="section-heading">포트폴리오 전략 비교함</h2>
+                <p class="section-sub">
+                  배분율이나 회전율 조건을 달리한 여러 포트폴리오를 저장해 연 매출·총이익을 나란히 비교할 수 있습니다.
+                </p>
+              </div>
+              <div class="save-inline-form">
+                <label for="compare-name-input" class="sr-only">전략명</label>
+                <input
+                  id="compare-name-input"
+                  type="text"
+                  class="compare-name-input"
+                  placeholder="전략명 (예: 패션 비중 50% 확대)"
+                  maxlength="40"
+                />
+                <button type="button" id="compare-save-btn" class="btn-save-small">
+                  현재 조건 저장
+                </button>
+              </div>
+            </div>
+            <div id="compare-table-wrap" class="table-card"></div>
+          </section>
+        </div>
+      </main>
+
+      <footer class="page-footer">
+        <div class="container footer-inner">
+          <div>P07 상품 포트폴리오 수익성 계산기 · 교재 25-3. 상품 포트폴리오 수익성 시뮬레이션 (146–149쪽)</div>
+          <div class="mono">/tools/07-product-portfolio/</div>
+        </div>
+      </footer>
+    </div>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>

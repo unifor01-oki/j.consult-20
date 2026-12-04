@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>금거래소 매입 운전자금 계산기 — P04 중고금 매입자금 시뮬레이션</title>
+    <meta
+      name="description"
+      content="일평균 귀금속 매입금액, 정산대금 회수기간, 예비자금 가산율을 입력해 기본 매입자금과 예비자금 포함 필요 운전자금을 즉시 계산합니다."
+    />
+    <meta property="og:title" content="금거래소 매입 운전자금 계산기 — P04 중고금 매입자금 시뮬레이션" />
+    <meta
+      property="og:description"
+      content="일평균 귀금속 매입금액, 정산대금 회수기간, 예비자금 가산율을 입력해 기본 매입자금과 예비자금 포함 필요 운전자금을 즉시 계산합니다."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="page">
+      <!-- Strict 3-Zone Top Navigation Bar -->
+      <header class="top-bar">
+        <div class="container top-bar-inner">
+          <a href="#calculator" class="brand-title">금거래소 매입 운전자금 계산기</a>
+
+          <nav class="top-nav" aria-label="주요 섹션 이동">
+            <a href="#calculator">계산기</a>
+            <a href="#simulation">회수기간별 시뮬레이션</a>
+            <a href="#scenario-compare">시나리오 비교</a>
+          </nav>
+
+          <button type="button" id="theme-toggle-btn" class="btn-theme-toggle">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path>
+              <path d="M12 20v2"></path>
+              <path d="m4.93 4.93 1.41 1.41"></path>
+              <path d="m17.66 17.66 1.41 1.41"></path>
+              <path d="M2 12h2"></path>
+              <path d="M20 12h2"></path>
+              <path d="m6.34 17.66-1.41 1.41"></path>
+              <path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+            <span id="theme-toggle-label">다크 모드</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-wrap">
+        <div class="container">
+          <!-- Quiet Unboxed Textbook Metadata -->
+          <div class="page-meta">
+            <span>P04</span>
+            <span aria-hidden="true">·</span>
+            <span>교재 19-2. 중고금 매입자금 계산 · 3. 매입자금 시뮬레이션</span>
+            <span aria-hidden="true">·</span>
+            <span>114쪽</span>
+            <span aria-hidden="true">·</span>
+            <span class="mono">/tools/04-purchase-working-capital/</span>
+          </div>
+
+          <!-- Main 2-Column Workspace -->
+          <section id="calculator" class="workspace-grid">
+            <!-- LEFT: Primary Calculator Card (Reference Screenshot Layout) -->
+            <div class="calc-card">
+              <div class="card-header">
+                <h1 class="card-title">금거래소 매입 운전자금 계산기</h1>
+                <span class="card-formula-hint">예비 포함 = (일매입 × 회수일수) × (1 + 가산율)</span>
+              </div>
+
+              <div class="input-stack">
+                <!-- Input 1: 일평균 귀금속 매입금액 (만원) -->
+                <div class="field-group">
+                  <div class="field-top">
+                    <label for="daily-purchase-input" class="field-label">
+                      일평균 귀금속 매입금액 (만원)
+                    </label>
+                  </div>
+                  <div class="number-input-wrap">
+                    <input
+                      id="daily-purchase-input"
+                      type="number"
+                      inputmode="decimal"
+                      min="0"
+                      step="100"
+                      value="2000"
+                      class="number-input tabular"
+                      placeholder="예: 2000"
+                    />
+                    <span class="input-unit">만원</span>
+                  </div>
+                </div>
+
+                <!-- Input 2: 정산대금 회수기간 (1~14일, step 1) -->
+                <div class="field-group">
+                  <div class="field-top">
+                    <label for="recovery-days-slider" class="field-label">
+                      정산대금 회수기간
+                    </label>
+                    <span id="recovery-days-display" class="field-value-display tabular">3일</span>
+                  </div>
+                  <input
+                    id="recovery-days-slider"
+                    type="range"
+                    min="1"
+                    max="14"
+                    step="1"
+                    value="3"
+                    class="range-slider"
+                    aria-label="정산대금 회수기간 (1일에서 14일)"
+                  />
+                  <div class="slider-scale tabular">
+                    <span>1일</span>
+                    <span>7일</span>
+                    <span>14일</span>
+                  </div>
+                </div>
+
+                <!-- Input 3: 예비자금 가산율 (0~100%, step 5) -->
+                <div class="field-group">
+                  <div class="field-top">
+                    <label for="reserve-rate-slider" class="field-label">
+                      예비자금 가산율
+                    </label>
+                    <span id="reserve-rate-display" class="field-value-display tabular">30%</span>
+                  </div>
+                  <input
+                    id="reserve-rate-slider"
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="5"
+                    value="30"
+                    class="range-slider"
+                    aria-label="예비자금 가산율 (0%에서 100%, 5% 단위)"
+                  />
+                  <div class="slider-scale tabular">
+                    <span>0%</span>
+                    <span>50%</span>
+                    <span>100%</span>
+                  </div>
+                </div>
+              </div>
+
+              <hr class="card-divider" />
+
+              <!-- 2-Column Primary KPI Result Display -->
+              <div class="result-grid" aria-live="polite">
+                <div class="kpi-block">
+                  <span class="kpi-label">기본 매입자금</span>
+                  <div id="base-capital-value" class="kpi-value tabular">6,000만원</div>
+                  <span id="base-capital-sub" class="kpi-sub tabular">2,000만원 × 3일</span>
+                </div>
+
+                <div class="kpi-block">
+                  <span class="kpi-label">예비자금 포함</span>
+                  <div id="total-capital-value" class="kpi-value is-accent tabular">7,800만원</div>
+                  <span id="total-capital-sub" class="kpi-sub tabular">기본 6,000만원 + 예비 1,800만원 (+30%)</span>
+                </div>
+              </div>
+
+              <!-- Input Validation Notice -->
+              <div id="status-notice" class="status-notice" role="alert" hidden>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" x2="12" y1="8" y2="12"></line>
+                  <line x1="12" x2="12.01" y1="16" y2="16"></line>
+                </svg>
+                <span id="status-notice-text"></span>
+              </div>
+
+              <!-- Working Capital Composition Bar -->
+              <div class="structure-wrap">
+                <div class="structure-head">
+                  <span>운전자금 구성 비율</span>
+                  <span id="structure-caption" class="tabular"></span>
+                </div>
+                <div class="structure-bar" aria-label="기본 매입자금과 예비자금 비율 막대">
+                  <div id="bar-base" class="bar-seg bar-seg-base"></div>
+                  <div id="bar-reserve" class="bar-seg bar-seg-reserve"></div>
+                </div>
+                <div id="structure-legend" class="structure-legend"></div>
+              </div>
+
+              <!-- Actions -->
+              <div class="action-bar">
+                <button type="button" id="copy-result-btn" class="btn-primary">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                  </svg>
+                  <span>계산결과 복사</span>
+                </button>
+                <button type="button" id="reset-btn" class="btn-secondary">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                    <path d="M3 3v5h5"></path>
+                  </svg>
+                  <span>초기화</span>
+                </button>
+              </div>
+
+              <p class="card-footnote">
+                평균 거래량과 정산기간이 일정하다는 단순 가정이다. 실제로는 거래 집중일, 공휴일, 정산 지연, 시세 변동 등을 반영해야 한다.
+              </p>
+            </div>
+
+            <!-- RIGHT: Step-by-Step Breakdown & Quick Presets -->
+            <aside class="side-stack">
+              <div class="side-card">
+                <h2 class="side-title">단계별 산출 과정</h2>
+                <p class="side-desc">일평균 매입액과 회수기간, 예비자금 가산율에 따른 계산식입니다.</p>
+
+                <ol class="step-list">
+                  <li class="step-item">
+                    <div class="step-head">
+                      <span>1단계 · 기본 매입자금</span>
+                      <span id="step-base-val" class="step-val tabular">6,000만원</span>
+                    </div>
+                    <div id="step-base-formula" class="step-formula mono tabular"></div>
+                  </li>
+                  <li class="step-item">
+                    <div class="step-head">
+                      <span>2단계 · 예비자금 버퍼</span>
+                      <span id="step-buffer-val" class="step-val tabular">+1,800만원</span>
+                    </div>
+                    <div id="step-buffer-formula" class="step-formula mono tabular"></div>
+                  </li>
+                  <li class="step-item">
+                    <div class="step-head">
+                      <span>3단계 · 예비자금 포함 총액</span>
+                      <span id="step-total-val" class="step-val tabular">7,800만원</span>
+                    </div>
+                    <div id="step-total-formula" class="step-formula mono tabular"></div>
+                  </li>
+                </ol>
+              </div>
+
+              <div class="side-card">
+                <h2 class="side-title">매입 시뮬레이션 예시</h2>
+                <p class="side-desc">교재 기본값과 연휴·시세 변동 상황을 클릭 한 번으로 적용합니다.</p>
+                <div id="preset-list" class="preset-list"></div>
+              </div>
+            </aside>
+          </section>
+
+          <!-- SECTION: Recovery Days Simulation Table -->
+          <section id="simulation" class="lower-section">
+            <div class="section-header-row">
+              <div>
+                <h2 class="section-heading">회수기간별 필요 운전자금 시뮬레이션</h2>
+                <p class="section-sub">
+                  현재 일평균 매입금액과 예비자금 가산율을 유지한 상태에서 공휴일·정산 지연 등으로 회수기간이 길어질 때 필요한 자금 변화입니다.
+                </p>
+              </div>
+            </div>
+            <div class="table-card">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>회수기간</th>
+                    <th class="text-right">기본 매입자금</th>
+                    <th class="text-right">예비자금 가산액</th>
+                    <th class="text-right">예비자금 포함</th>
+                    <th class="text-right">현재 대비 증감</th>
+                  </tr>
+                </thead>
+                <tbody id="simulation-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- SECTION: Saved Scenario Comparison -->
+          <section id="scenario-compare" class="lower-section">
+            <div class="section-header-row">
+              <div>
+                <h2 class="section-heading">매입 운전자금 시나리오 비교함</h2>
+                <p class="section-sub">
+                  평상시·연휴·성수기별 운전자금 조건을 저장해 나란히 비교할 수 있습니다.
+                </p>
+              </div>
+              <div class="save-inline-form">
+                <label for="compare-name-input" class="sr-only">시나리오명</label>
+                <input
+                  id="compare-name-input"
+                  type="text"
+                  class="compare-name-input"
+                  placeholder="시나리오명 (예: 명절 연휴 5일)"
+                  maxlength="40"
+                />
+                <button type="button" id="compare-save-btn" class="btn-save-small">
+                  현재 조건 저장
+                </button>
+              </div>
+            </div>
+            <div id="compare-table-wrap" class="table-card"></div>
+          </section>
+        </div>
+      </main>
+
+      <footer class="page-footer">
+        <div class="container footer-inner">
+          <div>P04 금거래소 매입 운전자금 계산기 · 교재 19-2. 중고금 매입자금 계산 (114쪽)</div>
+          <div class="mono">/tools/04-purchase-working-capital/</div>
+        </div>
+      </footer>
+    </div>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>

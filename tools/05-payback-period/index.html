@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>단순 투자금 회수기간 계산기 — P05 투자금 회수기간 시뮬레이션</title>
+    <meta
+      name="description"
+      content="회수대상 투자금과 월 순현금유입을 입력해 단순 투자금 회수기간(개월·연수)과 연차별 누적 회수율을 즉시 계산합니다."
+    />
+    <meta property="og:title" content="단순 투자금 회수기간 계산기 — P05 투자금 회수기간 시뮬레이션" />
+    <meta
+      property="og:description"
+      content="회수대상 투자금과 월 순현금유입을 입력해 단순 투자금 회수기간(개월·연수)과 연차별 누적 회수율을 즉시 계산합니다."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="page">
+      <!-- Strict 3-Zone Top Navigation Bar -->
+      <header class="top-bar">
+        <div class="container top-bar-inner">
+          <a href="#calculator" class="brand-title">단순 투자금 회수기간 계산기</a>
+
+          <nav class="top-nav" aria-label="주요 섹션 이동">
+            <a href="#calculator">계산기</a>
+            <a href="#simulation">현금유입 시뮬레이션</a>
+            <a href="#scenario-compare">시나리오 비교</a>
+          </nav>
+
+          <button type="button" id="theme-toggle-btn" class="btn-theme-toggle">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path>
+              <path d="M12 20v2"></path>
+              <path d="m4.93 4.93 1.41 1.41"></path>
+              <path d="m17.66 17.66 1.41 1.41"></path>
+              <path d="M2 12h2"></path>
+              <path d="M20 12h2"></path>
+              <path d="m6.34 17.66-1.41 1.41"></path>
+              <path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+            <span id="theme-toggle-label">다크 모드</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-wrap">
+        <div class="container">
+          <!-- Quiet Unboxed Textbook Metadata -->
+          <div class="page-meta">
+            <span>P05</span>
+            <span aria-hidden="true">·</span>
+            <span>교재 20-4. 투자금 회수기간 분석 · 4. 투자금 회수기간 시뮬레이션</span>
+            <span aria-hidden="true">·</span>
+            <span>119쪽</span>
+            <span aria-hidden="true">·</span>
+            <span class="mono">/tools/05-payback-period/</span>
+          </div>
+
+          <!-- Main 2-Column Workspace -->
+          <section id="calculator" class="workspace-grid">
+            <!-- LEFT: Primary Calculator Card -->
+            <div class="calc-card">
+              <div class="card-header">
+                <h1 class="card-title">단순 투자금 회수기간 계산기</h1>
+                <span class="card-formula-hint">회수 개월 = 투자금 ÷ 월 순현금유입</span>
+              </div>
+
+              <div class="input-stack">
+                <!-- Input 1: 회수대상 투자금 (만원) -->
+                <div class="field-group">
+                  <div class="field-top">
+                    <label for="investment-input" class="field-label">회수대상 투자금 (만원)</label>
+                    <span id="investment-helper" class="field-helper tabular">1억원</span>
+                  </div>
+                  <div class="number-input-wrap">
+                    <input
+                      id="investment-input"
+                      type="number"
+                      inputmode="decimal"
+                      min="0"
+                      step="500"
+                      value="10000"
+                      class="number-input tabular"
+                      placeholder="예: 10000"
+                    />
+                    <span class="input-unit">만원</span>
+                  </div>
+                  <input
+                    id="investment-slider"
+                    type="range"
+                    min="1000"
+                    max="30000"
+                    step="500"
+                    value="10000"
+                    class="range-slider"
+                    aria-label="회수대상 투자금 슬라이더"
+                  />
+                  <div class="slider-scale tabular">
+                    <span>1,000만원</span>
+                    <span>15,000만원</span>
+                    <span>30,000만원</span>
+                  </div>
+                </div>
+
+                <!-- Input 2: 월 순현금유입 (만원) -->
+                <div class="field-group">
+                  <div class="field-top">
+                    <label for="inflow-input" class="field-label">월 순현금유입 (만원)</label>
+                    <span id="inflow-helper" class="field-helper tabular">연 환산 3,000만원</span>
+                  </div>
+                  <div class="number-input-wrap">
+                    <input
+                      id="inflow-input"
+                      type="number"
+                      inputmode="decimal"
+                      step="10"
+                      value="250"
+                      class="number-input tabular"
+                      placeholder="예: 250"
+                    />
+                    <span class="input-unit">만원</span>
+                  </div>
+                  <input
+                    id="inflow-slider"
+                    type="range"
+                    min="0"
+                    max="1000"
+                    step="10"
+                    value="250"
+                    class="range-slider"
+                    aria-label="월 순현금유입 슬라이더"
+                  />
+                  <div class="slider-scale tabular">
+                    <span>0만원</span>
+                    <span>500만원</span>
+                    <span>1,000만원</span>
+                  </div>
+                </div>
+              </div>
+
+              <hr class="card-divider" />
+
+              <!-- 2-Column Primary KPI Result Display -->
+              <div class="result-grid" aria-live="polite">
+                <div class="kpi-block">
+                  <span class="kpi-label">단순 회수기간 (개월)</span>
+                  <div id="months-value" class="kpi-value tabular">40.0개월</div>
+                  <span id="months-sub" class="kpi-sub tabular">약 3년 4개월 · 10,000 ÷ 250</span>
+                </div>
+
+                <div class="kpi-block">
+                  <span class="kpi-label">단순 회수기간 (연수)</span>
+                  <div id="years-value" class="kpi-value is-accent tabular">약 3.33년</div>
+                  <span id="years-sub" class="kpi-sub tabular">40.0개월 ÷ 12 · 연 순유입 3,000만원</span>
+                </div>
+              </div>
+
+              <!-- Incalculable / Validation Notice -->
+              <div id="status-notice" class="status-notice" role="alert" hidden>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:2px">
+                  <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+                  <path d="M12 9v4"></path>
+                  <path d="M12 17h.01"></path>
+                </svg>
+                <div>
+                  <span id="status-notice-title" class="status-notice-title">회수기간 산정 불가</span>
+                  <span id="status-notice-body" class="status-notice-body"></span>
+                </div>
+              </div>
+
+              <!-- 5-Year Payback Timeline & Annual Cumulative Milestones -->
+              <div class="timeline-wrap">
+                <div class="timeline-head">
+                  <span>5년(60개월) 기준 회수 시점 및 연차별 누적 회수율</span>
+                  <span id="timeline-caption" class="tabular"></span>
+                </div>
+                <div class="timeline-track" aria-label="60개월 기준 투자금 회수 시점 막대">
+                  <div id="timeline-fill" class="timeline-fill"></div>
+                </div>
+                <div class="timeline-ticks tabular">
+                  <span>0년</span>
+                  <span>1년(12m)</span>
+                  <span>2년(24m)</span>
+                  <span>3년(36m)</span>
+                  <span>4년(48m)</span>
+                  <span>5년(60m)</span>
+                </div>
+                <div id="milestone-strip" class="milestone-strip"></div>
+              </div>
+
+              <!-- Actions -->
+              <div class="action-bar">
+                <button type="button" id="copy-result-btn" class="btn-primary">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                  </svg>
+                  <span>계산결과 복사</span>
+                </button>
+                <button type="button" id="reset-btn" class="btn-secondary">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                    <path d="M3 3v5h5"></path>
+                  </svg>
+                  <span>초기화</span>
+                </button>
+              </div>
+
+              <p class="card-footnote">
+                매월 일정한 순현금유입이 지속된다는 단순 가정의 투자금 회수기간 계산이다. 실제로는 초기 안정화 기간의 매출 편차, 화폐의 시간가치(할인율), 추가 설비투자, 세금 및 대출 상환 일정 등을 함께 반영해야 한다.
+              </p>
+            </div>
+
+            <!-- RIGHT: Step-by-Step Breakdown & Quick Presets -->
+            <aside class="side-stack">
+              <div class="side-card">
+                <h2 class="side-title">단계별 계산 과정</h2>
+                <p class="side-desc">입력값을 변경하면 회수 개월과 연수 수식이 즉시 갱신됩니다.</p>
+
+                <ol class="step-list">
+                  <li class="step-item">
+                    <div class="step-head">
+                      <span>1단계 · 회수 개월 수</span>
+                      <span id="step-months-val" class="step-val tabular">40.0개월</span>
+                    </div>
+                    <div id="step-months-formula" class="step-formula mono tabular"></div>
+                  </li>
+                  <li class="step-item">
+                    <div class="step-head">
+                      <span>2단계 · 회수 연수</span>
+                      <span id="step-years-val" class="step-val tabular">약 3.33년</span>
+                    </div>
+                    <div id="step-years-formula" class="step-formula mono tabular"></div>
+                  </li>
+                  <li class="step-item">
+                    <div class="step-head">
+                      <span>참고 · 단순 연 투자수익률(ROI)</span>
+                      <span id="step-roi-val" class="step-val tabular">연 30.0%</span>
+                    </div>
+                    <div id="step-roi-formula" class="step-formula tabular"></div>
+                  </li>
+                </ol>
+              </div>
+
+              <div class="side-card">
+                <h2 class="side-title">실습 예시 바로 적용</h2>
+                <p class="side-desc">교재 기본값과 다양한 투자·현금흐름 조건을 바로 확인합니다.</p>
+                <div id="preset-list" class="preset-list"></div>
+              </div>
+            </aside>
+          </section>
+
+          <!-- SECTION: Monthly Inflow Sensitivity Table -->
+          <section id="simulation" class="lower-section">
+            <div class="section-header-row">
+              <div>
+                <h2 class="section-heading">월 순현금유입 변화에 따른 회수기간 시뮬레이션</h2>
+                <p class="section-sub">
+                  현재 투자금을 유지한 상태에서 월 순현금유입이 증감할 때 회수기간이 얼마나 단축되거나 지연되는지 비교합니다.
+                </p>
+              </div>
+            </div>
+            <div class="table-card">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>시나리오</th>
+                    <th class="text-right">월 순현금유입</th>
+                    <th class="text-right">회수 개월</th>
+                    <th class="text-right">회수 연수</th>
+                    <th class="text-right">현재 대비 변화</th>
+                  </tr>
+                </thead>
+                <tbody id="simulation-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- SECTION: Saved Scenario Comparison -->
+          <section id="scenario-compare" class="lower-section">
+            <div class="section-header-row">
+              <div>
+                <h2 class="section-heading">투자금 회수 시나리오 비교함</h2>
+                <p class="section-sub">
+                  보수적·표준·낙관적 현금흐름 또는 점포 규모별 투자 조건을 저장해 나란히 비교할 수 있습니다.
+                </p>
+              </div>
+              <div class="save-inline-form">
+                <label for="compare-name-input" class="sr-only">시나리오명</label>
+                <input
+                  id="compare-name-input"
+                  type="text"
+                  class="compare-name-input"
+                  placeholder="시나리오명 (예: 보수적 추정 월 180만)"
+                  maxlength="40"
+                />
+                <button type="button" id="compare-save-btn" class="btn-save-small">
+                  현재 조건 저장
+                </button>
+              </div>
+            </div>
+            <div id="compare-table-wrap" class="table-card"></div>
+          </section>
+        </div>
+      </main>
+
+      <footer class="page-footer">
+        <div class="container footer-inner">
+          <div>P05 단순 투자금 회수기간 계산기 · 교재 20-4. 투자금 회수기간 분석 (119쪽)</div>
+          <div class="mono">/tools/05-payback-period/</div>
+        </div>
+      </footer>
+    </div>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>

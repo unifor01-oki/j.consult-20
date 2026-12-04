@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>고객생애가치(LTV) 계산기 | 교재 40-5 실무 도구</title>
+    <meta
+      name="description"
+      content="연간 구매횟수, 거래당 공헌이익, 고객획득비용(CAC), 고객 수, 유지기간을 입력해 단순 LTV, 1인 순기여액, 전체 기여액 및 LTV/CAC 배수를 계산하는 고객생애가치 계산기입니다."
+    />
+    <meta property="og:title" content="고객생애가치(LTV) 계산기" />
+    <meta
+      property="og:description"
+      content="단순 LTV, 1인 순기여액, 전체 고객 기여액과 유지기간별 추이를 실시간 계산합니다."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-group">
+          <span class="brand-meta">P13 · 40-5. 고객생애가치 계산기 · 231쪽</span>
+          <h1 class="brand-title">고객생애가치(LTV) 계산기</h1>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="btn-copy-top" class="btn btn-subtle">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+              <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+            </svg>
+            <span class="btn-label-hide-sm">결과 복사</span>
+          </button>
+          <button type="button" id="btn-reset-top" class="btn btn-subtle">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            <span class="btn-label-hide-sm">초기화</span>
+          </button>
+          <button type="button" id="btn-theme" class="btn btn-icon" aria-label="테마 전환"></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Primary 2-Column Workspace -->
+      <section class="workspace-grid" aria-label="고객생애가치 입력 및 계산 결과">
+        <!-- Left Column: Inputs -->
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 class="card-title">고객 구매·유지 조건 입력</h2>
+              <p class="card-subtitle">값을 수정하면 1인 LTV·순기여액·전체 기여액이 즉시 계산됩니다.</p>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <div id="global-error" class="error-banner is-hidden" role="alert"></div>
+
+            <!-- Block 1: Retention Period Slider -->
+            <div class="form-block">
+              <div class="slider-header">
+                <div class="slider-label-wrap">
+                  <label for="input-years" class="field-label">고객 유지기간</label>
+                  <span class="field-hint">슬라이더 1 ~ 15년 (직접 입력 가능)</span>
+                </div>
+                <div class="slider-num-box">
+                  <input
+                    id="input-years"
+                    type="number"
+                    inputmode="decimal"
+                    min="0"
+                    step="0.5"
+                    class="input-compact"
+                    value="5"
+                    aria-label="고객 유지기간(년)"
+                  />
+                  <span class="field-label">년</span>
+                </div>
+              </div>
+
+              <input
+                id="slider-years"
+                type="range"
+                min="1"
+                max="15"
+                step="1"
+                value="5"
+                class="range-slider"
+                aria-label="고객 유지기간 슬라이더"
+              />
+              <div class="slider-ticks tabular" aria-hidden="true">
+                <span>1년</span>
+                <span>5년</span>
+                <span>10년</span>
+                <span>15년</span>
+              </div>
+
+              <div class="preset-row" aria-label="유지기간 빠른 선택">
+                <button type="button" class="preset-btn" data-year-preset="1">1년</button>
+                <button type="button" class="preset-btn" data-year-preset="3">3년</button>
+                <button type="button" class="preset-btn" data-year-preset="5">5년 (기본)</button>
+                <button type="button" class="preset-btn" data-year-preset="7">7년</button>
+                <button type="button" class="preset-btn" data-year-preset="10">10년</button>
+                <button type="button" class="preset-btn" data-year-preset="15">15년</button>
+              </div>
+              <span id="err-years" class="field-error"></span>
+            </div>
+
+            <!-- Block 2: Order Frequency & Profit -->
+            <div class="form-block">
+              <h3 class="block-heading">1. 1인 구매 빈도 및 거래 수익</h3>
+              <div class="field-grid">
+                <div class="field">
+                  <div class="field-header">
+                    <label for="input-purchases" class="field-label">연간 구매횟수</label>
+                    <span class="field-hint">소수 허용</span>
+                  </div>
+                  <div class="input-wrap">
+                    <input
+                      id="input-purchases"
+                      type="number"
+                      inputmode="decimal"
+                      min="0"
+                      step="0.5"
+                      class="input-control"
+                      value="2"
+                    />
+                    <span class="input-unit">회</span>
+                  </div>
+                  <span id="err-purchases" class="field-error"></span>
+                </div>
+
+                <div class="field">
+                  <div class="field-header">
+                    <label for="input-profit-per-order" class="field-label">거래당 공헌이익</label>
+                    <span class="field-hint">1회 거래 기준</span>
+                  </div>
+                  <div class="input-wrap">
+                    <input
+                      id="input-profit-per-order"
+                      type="number"
+                      inputmode="numeric"
+                      min="0"
+                      step="5000"
+                      class="input-control"
+                      value="50000"
+                    />
+                    <span class="input-unit">원</span>
+                  </div>
+                  <span id="err-profit-per-order" class="field-error"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Block 3: CAC & Customer Count -->
+            <div class="form-block">
+              <h3 class="block-heading">2. 고객획득비용(CAC) 및 고객 규모</h3>
+              <div class="field-grid">
+                <div class="field">
+                  <div class="field-header">
+                    <label for="input-cac" class="field-label">고객획득비용 (CAC)</label>
+                    <span class="field-hint">1인 유치비용</span>
+                  </div>
+                  <div class="input-wrap">
+                    <input
+                      id="input-cac"
+                      type="number"
+                      inputmode="numeric"
+                      min="0"
+                      step="5000"
+                      class="input-control"
+                      value="40000"
+                    />
+                    <span class="input-unit">원</span>
+                  </div>
+                  <span id="err-cac" class="field-error"></span>
+                </div>
+
+                <div class="field">
+                  <div class="field-header">
+                    <label for="input-customers" class="field-label">대상 고객 수</label>
+                    <span class="field-hint">전체 합산 기준</span>
+                  </div>
+                  <div class="input-wrap">
+                    <input
+                      id="input-customers"
+                      type="number"
+                      inputmode="numeric"
+                      min="0"
+                      step="10"
+                      class="input-control"
+                      value="100"
+                    />
+                    <span class="input-unit">명</span>
+                  </div>
+                  <span id="err-customers" class="field-error"></span>
+                </div>
+
+                <div class="field field-full">
+                  <div class="field-header">
+                    <label for="input-case-memo" class="field-label">고객군 메모 (선택)</label>
+                    <span class="field-hint">비교함 저장용</span>
+                  </div>
+                  <div class="input-wrap">
+                    <input
+                      id="input-case-memo"
+                      type="text"
+                      maxlength="40"
+                      placeholder="예: 기념일 재방문 단골 고객군"
+                      class="input-control input-text"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" id="btn-save-case" class="btn btn-primary btn-grow">
+                비교함에 저장
+              </button>
+              <button type="button" id="btn-copy" class="btn">결과 복사</button>
+              <button type="button" id="btn-reset" class="btn btn-subtle">기본값 초기화</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Right Column: LTV Results & Breakdown -->
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 class="card-title">고객생애가치(LTV) 산출 결과</h2>
+              <p class="card-subtitle">연간 공헌이익 → 1인 단순 LTV → 1인 순기여액 → 전체 고객 기여액</p>
+            </div>
+          </div>
+
+          <div class="result-body">
+            <!-- 4 Core KPI Tiles -->
+            <div class="kpi-grid">
+              <div class="kpi-tile">
+                <span class="kpi-label">연간 1인 공헌이익</span>
+                <strong id="kpi-annual" class="kpi-value tabular">100,000원</strong>
+                <span id="kpi-annual-sub" class="kpi-sub tabular">연 2회 × 50,000원</span>
+              </div>
+
+              <div class="kpi-tile">
+                <span class="kpi-label">1인 단순 LTV</span>
+                <strong id="kpi-ltv" class="kpi-value tabular">500,000원</strong>
+                <span id="kpi-ltv-sub" class="kpi-sub tabular">100,000원 × 유지 5년</span>
+              </div>
+
+              <div id="kpi-net-tile" class="kpi-tile is-pos">
+                <span class="kpi-label">1인 순기여액 (LTV − CAC)</span>
+                <strong id="kpi-net" class="kpi-value tabular">460,000원</strong>
+                <span id="kpi-net-sub" class="kpi-sub tabular">LTV − 획득비용 40,000원</span>
+              </div>
+
+              <div id="kpi-total-tile" class="kpi-tile is-pos">
+                <span class="kpi-label">전체 고객 순기여액</span>
+                <strong id="kpi-total" class="kpi-value tabular">46,000,000원</strong>
+                <span id="kpi-total-sub" class="kpi-sub tabular">4,600만원 (100명 기준)</span>
+              </div>
+            </div>
+
+            <!-- LTV vs CAC Proportion Bar -->
+            <div class="comp-box" aria-label="LTV 대비 획득비용 및 순기여 비중">
+              <div class="comp-head">
+                <span>1인 LTV 내 획득비용(CAC) · 순기여 비중</span>
+                <span id="comp-summary" class="tabular"></span>
+              </div>
+              <div class="comp-track">
+                <div id="comp-seg-cac" class="comp-seg comp-seg-cac" style="width: 0%"></div>
+                <div id="comp-seg-net" class="comp-seg comp-seg-net" style="width: 0%"></div>
+                <div id="comp-seg-loss" class="comp-seg comp-seg-loss" style="width: 0%"></div>
+              </div>
+              <div id="comp-legend" class="comp-legend tabular"></div>
+            </div>
+
+            <!-- Step-by-Step Calculation Table -->
+            <div class="calc-list" aria-label="단계별 LTV 산출 내역">
+              <div class="calc-row">
+                <div class="calc-left">
+                  <span class="calc-label">1. 연간 1인 공헌이익</span>
+                  <span id="calc-annual-formula" class="calc-formula tabular"></span>
+                </div>
+                <span id="calc-annual-val" class="calc-val tabular"></span>
+              </div>
+
+              <div class="calc-row">
+                <div class="calc-left">
+                  <span class="calc-label">2. 1인 단순 LTV</span>
+                  <span id="calc-ltv-formula" class="calc-formula tabular"></span>
+                </div>
+                <span id="calc-ltv-val" class="calc-val tabular"></span>
+              </div>
+
+              <div class="calc-row">
+                <div class="calc-left">
+                  <span class="calc-label">3. 고객획득비용(CAC) 차감</span>
+                  <span class="calc-formula">신규 고객 1인 유치 마케팅·판촉비</span>
+                </div>
+                <span id="calc-cac-val" class="calc-val tabular"></span>
+              </div>
+
+              <div class="calc-row is-highlight">
+                <div class="calc-left">
+                  <span class="calc-label">4. 1인 순기여액</span>
+                  <span id="calc-net-formula" class="calc-formula"></span>
+                </div>
+                <span id="calc-net-val" class="calc-val tabular"></span>
+              </div>
+
+              <div class="calc-row is-highlight">
+                <div class="calc-left">
+                  <span class="calc-label">5. 전체 고객 순기여액</span>
+                  <span id="calc-total-formula" class="calc-formula tabular"></span>
+                </div>
+                <span id="calc-total-val" class="calc-val tabular"></span>
+              </div>
+            </div>
+
+            <div class="assumption-note">
+              ※ 단순 LTV 계산식 기준이며, 연도별 고객 이탈률, 화폐 시간가치 할인율, 고객관리(CRM·사은품·AS) 추가비용은 별도입니다.
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Unit Economics Strip -->
+      <section class="metrics-strip" aria-label="고객 단위 경제성 지표">
+        <div class="metric-mini">
+          <span class="metric-mini-label">LTV / CAC 배수</span>
+          <strong id="metric-ratio" class="metric-mini-val tabular">—</strong>
+          <span id="metric-ratio-sub" class="metric-mini-sub">—</span>
+        </div>
+        <div class="metric-mini">
+          <span class="metric-mini-label">CAC 회수기간</span>
+          <strong id="metric-payback" class="metric-mini-val tabular">—</strong>
+          <span id="metric-payback-sub" class="metric-mini-sub tabular">—</span>
+        </div>
+        <div class="metric-mini">
+          <span class="metric-mini-label">CAC 회수 필요 구매</span>
+          <strong id="metric-payback-orders" class="metric-mini-val tabular">—</strong>
+          <span id="metric-payback-orders-sub" class="metric-mini-sub">—</span>
+        </div>
+        <div class="metric-mini">
+          <span class="metric-mini-label">전체 총 LTV (CAC 차감 전)</span>
+          <strong id="metric-total-ltv" class="metric-mini-val tabular">—</strong>
+          <span id="metric-total-ltv-sub" class="metric-mini-sub tabular">—</span>
+        </div>
+      </section>
+
+      <!-- Lower Analytics: Retention 1~15 Years & Frequency Sensitivity -->
+      <section class="analytics-grid" aria-label="유지기간별 추이 및 재구매 민감도">
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 class="card-title">유지기간별(1 ~ 15년) LTV · 순기여 추이</h2>
+              <p class="card-subtitle">행을 클릭하면 해당 유지기간을 상단 시뮬레이터에 즉시 반영합니다.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="table-scroll">
+              <table class="data-table year-table">
+                <thead>
+                  <tr>
+                    <th>유지기간</th>
+                    <th>1인 LTV</th>
+                    <th>1인 순기여</th>
+                    <th>전체 순기여</th>
+                  </tr>
+                </thead>
+                <tbody id="year-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 class="card-title">연 구매횟수 × 유지기간 민감도 (1인 순기여)</h2>
+              <p class="card-subtitle">재구매 빈도와 유지기간 개선이 고객 1인 순기여액에 미치는 효과를 비교합니다.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead id="matrix-head"></thead>
+                <tbody id="matrix-body"></tbody>
+              </table>
+            </div>
+            <p id="matrix-caption" class="table-caption"></p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Saved Segment Comparison Ledger -->
+      <section aria-label="고객군별 LTV 비교함">
+        <article class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <h2 class="card-title">고객군별 LTV 비교함</h2>
+              <p id="case-count-label" class="card-subtitle">저장된 고객군 없음</p>
+            </div>
+            <div class="header-actions">
+              <button type="button" id="btn-copy-cases" class="btn btn-subtle" disabled>목록 복사</button>
+              <button type="button" id="btn-clear-cases" class="btn btn-danger-ghost" disabled>전체 삭제</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="case-empty" class="empty-box">
+              저장된 고객군이 없습니다. 상단에서 조건을 입력한 뒤 <strong>비교함에 저장</strong>을 누르면 일반 고객·단골 고객·광고 유입 고객 등의 LTV를 나란히 비교할 수 있습니다.
+            </div>
+            <div id="case-table-wrap" class="table-scroll is-hidden">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>고객군 메모</th>
+                    <th>구매 · 유지</th>
+                    <th>1인 LTV</th>
+                    <th>1인 순기여</th>
+                    <th>전체 순기여</th>
+                    <th>관리</th>
+                  </tr>
+                </thead>
+                <tbody id="case-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <footer class="page-footer">
+        <span>
+          ※ 본 계산기는 교재 40-5의 단순 고객생애가치(LTV) 공식을 따릅니다. 이탈률, 할인율, 사후 고객관리(CRM·유지 판촉) 추가비용은 별도로 반영해야 합니다.
+        </span>
+        <span>
+          ※ 유지기간 슬라이더 범위는 1~15년으로 구성되어 있으며, 15년을 초과하거나 소수 연차(예: 2.5년)가 필요하면 숫자 입력란에 직접 입력할 수 있습니다.
+        </span>
+      </footer>
+    </main>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>
